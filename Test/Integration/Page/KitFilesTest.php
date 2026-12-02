@@ -20,13 +20,15 @@ use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The real asset repository finds every module of the kit an island page's import map names, in the backend theme
+ * The real asset repository finds every module of the kit an island page's import map names, and the colour picker's
+ * adapter a page without that map imports by its address, in the backend theme
  */
 #[AppArea('adminhtml'), AppIsolation(true)]
 class KitFilesTest extends TestCase
 {
     /**
-     * Each of the kit's four modules resolves to a file on disk
+     * Each of the kit's five modules, and the colour picker's adapter for a page without the import map, resolves to
+     * a file on disk
      *
      * @return void
      */
@@ -39,7 +41,10 @@ class KitFilesTest extends TestCase
         $repository = $objectManager->get(Repository::class);
         self::assertInstanceOf(Repository::class, $repository);
 
-        foreach (IslandPageInterface::KIT_IMPORTS as $specifier => $fileId) {
+        $files = IslandPageInterface::KIT_IMPORTS + [
+            'the colour picker\'s adapter' => IslandPageInterface::COLOUR_PICKER_ADAPTER,
+        ];
+        foreach ($files as $specifier => $fileId) {
             $asset = $repository->createAsset($fileId);
             self::assertInstanceOf(File::class, $asset);
             $source = $asset->getSourceFile();

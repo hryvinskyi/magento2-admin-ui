@@ -90,6 +90,7 @@ class KitPhrasesTest extends TestCase
         self::assertSame('Select %1', $phrases['kit.select.row']);
         self::assertSame('%1%', $phrases['kit.chart.share']);
         self::assertSame('Values of the chart: %1', $phrases['kit.chart.values']);
+        self::assertSame('Pick a colour for %1', $phrases['kit.colour.pickFor']);
     }
 
     /**

@@ -7,8 +7,9 @@
 /**
  * The kit's shared list of phrase keys (`Test/_contract/kit-phrases.json`) is exactly what the components ask for.
  * Every component is drawn in every state it words — a switch on and off, a strip that can be dismissed, a secret with nothing stored, stored, and
- * being replaced, a text area with a limit, a colour that is none, a table ticking rows and one loading, a pager, a
- * drawer, the card states with the kit's actions, the charts, the words of a failed request — with a translator
+ * being replaced, a text area with a limit, a colour that is none and an optional one that can be cleared and names its field, a table
+ * ticking rows and one loading, a pager, a drawer, the card states with the kit's actions, the charts, the words of a
+ * failed request — with a translator
  * that records each phrase it reads and each one it lacks. Nothing may be missing, and every key of the list must
  * have been read.
  */
@@ -101,15 +102,24 @@ describe('the kit\'s phrases', () => {
         assert.ok(screen.getByRole('button', { name: 'kit.secret.keep' }));
     });
 
-    it('are read by a text area with a limit, and a colour input holding no colour', () => {
+    it('are read by a text area with a limit, a colour input holding no colour, and an optional one that can be cleared', () => {
         renderWithKit(
             <div>
                 <TextArea id="area" label="Area" value="text" onInput={() => undefined} max={10} />
                 <ColourInput id="colour" label="Colour" value="#12" onInput={() => undefined} />
+                <ColourInput
+                    id="own-colour"
+                    label="Own colour"
+                    fieldName="Own colour"
+                    value="#8c4a2b"
+                    optional
+                    onInput={() => undefined}
+                />
             </div>,
             kit,
         );
         assert.equal(screen.getByRole('textbox', { name: 'Colour' }).getAttribute('aria-invalid'), 'true');
+        assert.ok(screen.getByRole('button', { name: 'kit.colour.clear' }));
     });
 
     it('are read by a table that ticks rows, a loading table, a pager and a drawer', () => {
@@ -178,7 +188,6 @@ describe('the kit\'s phrases', () => {
                     <DisclosureButton expanded onToggle={() => undefined}>More</DisclosureButton>
                     <Icon name="lock" label="Locked" />
                     <TextArea id="plain-area" label="Plain" value="" onInput={() => undefined} />
-                    <ColourInput id="good-colour" label="Good colour" value="#8c4a2b" onInput={() => undefined} />
                     <SegmentedControl label="Seg" value="a" options={[{ value: 'a', label: 'A' }]} onChange={() => undefined} />
                     <FilterChips label="Chips">
                         <FilterChip label="Chip" pressed count={3} tone="error" onToggle={() => undefined} />

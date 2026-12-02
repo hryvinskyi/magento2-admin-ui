@@ -30,8 +30,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * A fixture island opened on the shared island page and rendered through a real admin page with the island handle:
- * the kit's stylesheet is linked before the island's, the root carries `hui`, the document holds the admin's locale
- * and the kit's phrases translated, and the import map lists the kit's four modules first, then the entry module
+ * the kit's stylesheet is linked before the colour picker's and the island's, the root carries `hui`, the document
+ * holds the admin's locale and the kit's phrases translated, and the import map lists the kit's modules first, then
+ * the entry module
  */
 #[AppArea('adminhtml'), AppIsolation(true), DbIsolation(true)]
 class IslandLayoutTest extends TestCase
@@ -94,6 +95,8 @@ class IslandLayoutTest extends TestCase
             $this->elements($xpath, '//link[@rel="stylesheet"]')
         );
         $kit = $this->position($hrefs, '/Hryvinskyi_AdminUi/css/admin-ui.css');
+        $picker = $this->position($hrefs, '/Hryvinskyi_AdminUi/css/vendor/blossom-color-picker.css');
+        self::assertLessThan($picker, $kit, 'the kit\'s stylesheet is linked before the colour picker\'s');
         $island = $this->position($hrefs, '/Hryvinskyi_AdminUi/css/test/island.css');
         self::assertLessThan($island, $kit, 'the kit\'s stylesheet is linked before the island\'s');
 

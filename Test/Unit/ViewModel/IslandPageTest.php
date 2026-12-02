@@ -117,7 +117,7 @@ class IslandPageTest extends TestCase
     }
 
     /**
-     * The import map lists the kit's four modules first, then the island's own; the entry follows the map
+     * The import map lists the kit's five modules first, then the island's own; the entry follows the map
      *
      * @return void
      */

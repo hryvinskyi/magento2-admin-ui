@@ -14,5 +14,6 @@
     <exclude-pattern>*/docs/*</exclude-pattern>
     <exclude-pattern>*/frontend/*</exclude-pattern>
     <exclude-pattern>*/view/adminhtml/web/js/admin-ui/*</exclude-pattern>
+    <exclude-pattern>*/view/adminhtml/web/css/vendor/*</exclude-pattern>
     <rule ref="Magento2"/>
 </ruleset>

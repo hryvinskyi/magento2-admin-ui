@@ -2571,6 +2571,12 @@
  * A colour typed as `#` and six digits (`hui-colour__input`, monospace) beside a round swatch
  * (`hui-colour__swatch`) that shows the colour once the text is one, and a hatched blank (`data-empty="true"`)
  * until then. The message under an invalid colour is a field error line.
+ *
+ * The swatch is a button: it opens the colour picker, which the script draws into `hui-colour__picker` (the picker's
+ * own stylesheet draws the picker). That host is fixed to the viewport, so no card or scrolling panel around the
+ * field cuts the bloom; the script puts its corner on the centre of the swatch and keeps it there while the page
+ * scrolls, and the host centres itself there. Its ring is a border, which the kit's reset of the admin theme's button
+ * shadows leaves alone. An optional colour that holds a value ends in a link button that clears it.
  */
 .hui-colour {
     display: flex;
@@ -2580,10 +2586,22 @@
 
 .hui-colour__swatch {
     flex: none;
+    align-self: center;
     width: 22px;
     height: 22px;
+    padding: 0;
+    border: 1px solid var(--hui-swatch-ring);
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px var(--hui-swatch-ring);
+    cursor: pointer;
+}
+
+.hui-colour__swatch:is(:hover, :focus, :active) {
+    border-color: var(--hui-swatch-ring);
+}
+
+.hui-colour__swatch:disabled {
+    cursor: not-allowed;
+    opacity: .5;
 }
 
 [data-empty='true'].hui-colour__swatch {
@@ -2592,6 +2610,17 @@
 
 .hui-colour__input {
     width: 104px;
+}
+
+.hui-colour__picker {
+    position: fixed;
+    z-index: calc(var(--hui-drawer-layer) + 1);
+    display: flex;
+    translate: -50% -50%;
+}
+
+.hui-colour__picker:empty {
+    display: none;
 }
 
 /* ------------------------------------------------------------------------------------------------------------

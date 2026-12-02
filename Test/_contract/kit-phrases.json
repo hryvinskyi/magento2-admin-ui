@@ -2,7 +2,10 @@
     "keys": [
         "kit.chart.share",
         "kit.chart.values",
+        "kit.colour.clear",
         "kit.colour.invalid",
+        "kit.colour.pick",
+        "kit.colour.pickFor",
         "kit.drawer.close",
         "kit.failure.expired",
         "kit.failure.forbidden",

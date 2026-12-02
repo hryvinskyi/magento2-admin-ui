@@ -448,6 +448,20 @@ describe('ColourInput', () => {
         assert.equal(swatch?.getAttribute('data-empty'), 'true');
         assert.equal(swatch?.style.backgroundColor, '');
     });
+
+    it('marks an empty value invalid when the colour is not optional', () => {
+        renderWithKit(<Accent start="" />);
+        const input = screen.getByRole('textbox', { name: 'Accent colour' });
+        assert.equal(input.getAttribute('aria-invalid'), 'true');
+        assert.equal(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent, 'kit.colour.invalid');
+    });
+
+    it('with optional, still marks a value that is no colour invalid', () => {
+        renderWithKit(<ColourInput id="own" label="Own colour" value="#12" onInput={() => undefined} optional />);
+        const input = screen.getByRole('textbox', { name: 'Own colour' });
+        assert.equal(input.getAttribute('aria-invalid'), 'true');
+        assert.equal(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent, 'kit.colour.invalid');
+    });
 });
 
 describe('StoreViewPicker', () => {

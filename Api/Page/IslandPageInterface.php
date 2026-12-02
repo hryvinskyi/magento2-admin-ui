@@ -34,13 +34,27 @@ interface IslandPageInterface
     public const KIT_SPECIFIER = '@hryvinskyi/admin-ui';
 
     /**
-     * The kit's modules, first in every island page's import map: the UI library's three entry points, then the kit
+     * The bare specifier of the colour picker the kit's colour input imports on its first open
+     */
+    public const COLOUR_PICKER_SPECIFIER = '@dayflow/blossom-color-picker';
+
+    /**
+     * The colour picker's adapter for a page without the import map: an ES module that imports nothing and exports
+     * `createColourPicker(load, report)`, where `load(attempt)` imports the colour picker's file
+     * (`KIT_IMPORTS[COLOUR_PICKER_SPECIFIER]`) and `attempt` counts the loads that failed before
+     */
+    public const COLOUR_PICKER_ADAPTER = 'Hryvinskyi_AdminUi::js/admin-ui/colour-picker-adapter.js';
+
+    /**
+     * The kit's modules, first in every island page's import map: the UI library's three entry points, the kit, then
+     * the colour picker the kit loads only when a colour input opens it
      */
     public const KIT_IMPORTS = [
         'preact' => 'Hryvinskyi_AdminUi::js/admin-ui/vendor/preact.js',
         'preact/hooks' => 'Hryvinskyi_AdminUi::js/admin-ui/vendor/preact-hooks.js',
         'preact/jsx-runtime' => 'Hryvinskyi_AdminUi::js/admin-ui/vendor/preact-jsx-runtime.js',
         self::KIT_SPECIFIER => 'Hryvinskyi_AdminUi::js/admin-ui/kit.js',
+        self::COLOUR_PICKER_SPECIFIER => 'Hryvinskyi_AdminUi::js/admin-ui/vendor/blossom-color-picker.js',
     ];
 
     /**

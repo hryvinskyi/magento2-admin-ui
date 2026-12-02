@@ -679,9 +679,11 @@ least a sliver and a maximum of nothing as an empty track.
 ```html
 <div class="hui-colour">
     <div class="hui-input-row">
-        <span class="hui-colour__swatch" data-empty="false" style="background-color: #8c4a2b" aria-hidden="true"></span>
+        <button type="button" class="hui-colour__swatch" data-empty="false" style="background-color: #8c4a2b"
+                aria-label="Pick a colour for Accent" aria-expanded="false"></button>
         <input id="accent" class="hui-input hui-input--mono hui-colour__input" value="#8c4a2b">
     </div>
+    <div class="hui-colour__picker"></div>
 </div>
 ```
 
@@ -689,6 +691,76 @@ A colour typed as `#` and six digits, beside a swatch that shows it once the tex
 (`data-empty="true"`) until then. The script's `ColourInput` marks anything else `aria-invalid` and shows the kit's
 message under it as the input's description; `parseHexColour` is the check. The server that stores the colour checks it
 again and stays the authority on what is kept.
+
+The swatch is a button (`<button class="hui-colour__swatch">`) that opens a colour picker over it, drawn into
+`hui-colour__picker`. Its accessible name is the kit's phrase `kit.colour.pick` ("Pick a colour"), or, when the input
+is given `fieldName`, `kit.colour.pickFor` ("Pick a colour for %1", the field's name in place of `%1`), so several
+colour inputs on one form are told apart. A colour picked there reaches `onInput` as `#` and six lower-case digits, as
+if typed. The picker's host is fixed to the viewport, centred on the swatch and moved with it while the page scrolls
+or resizes, so a card (`hui-card` cuts what overflows it) or a scrolling panel around the field never cuts the bloom.
+The picker shifts the bloom to keep it inside the viewport when it opens, not while it follows the swatch; so once a
+scroll or a resize takes the swatch out of sight (out of the viewport, or out of a panel around it that scrolls), the
+picker closes, and focus is left where it is. Escape (on the swatch or in the picker), a press outside the picker
+or a second press on the swatch closes it; focus stays on or goes back to the swatch, and the Escape that closed the
+picker reaches nothing around it (a drawer the field sits in stays open). Disabling the input closes an open picker,
+and a picker that was closed hands on nothing more.
+
+The picker's script is loaded when a picker opens, never with the kit, so a page whose colour fields stay closed never
+fetches it. When it cannot be loaded, or cannot draw the picker, the cause goes to the console, the picker stays
+closed, the text input stays the way to enter a colour, and the next open tries again. A browser keeps a failed module
+fetch, so an import of the same address would fail again without fetching: the first load asks for the bare specifier,
+each later one for the address the import map gives it (`import.meta.resolve`) with `?retry=<n>` added, `n` being the
+number of loads that failed before.
+
+```tsx
+<ColourInput
+    id="background"
+    label="Background"
+    value={background}
+    onInput={setBackground}
+    optional
+    emptyLabel="Theme default"
+/>
+```
+
+- `optional`: empty is a valid value — no `aria-invalid`, no message. A value that is neither empty nor a colour is
+  still invalid. While the input holds a value it ends in a link button, the kit's phrase `kit.colour.clear`
+  ("Clear colour"), that calls `onInput('')`. Without `optional` an empty value is invalid, and there is nothing to
+  clear.
+- `emptyLabel`: the input's placeholder while it is empty — what the empty value stands for.
+- `fieldName` (`string`, optional): the field's name as a person reads it, named by the swatch's accessible name.
+  Without it the swatch is named "Pick a colour".
+- `disabled` disables the input, the swatch's picker and the clear button, and closes a picker that is open.
+
+The picker is [BlossomColorPicker](https://github.com/dayflow-js/BlossomColorPicker) (`@dayflow/blossom-color-picker`
+2.5.1, MIT License), vendored by the kit's build:
+
+| What | File id | Import-map specifier |
+|---|---|---|
+| Script (a re-export of the package's ES module) | `Hryvinskyi_AdminUi::js/admin-ui/vendor/blossom-color-picker.js` | `@dayflow/blossom-color-picker` |
+| Stylesheet (the package's `dist/styles.css`, as it is) | `Hryvinskyi_AdminUi::css/vendor/blossom-color-picker.css` | — |
+| Licence | `Hryvinskyi_AdminUi::js/admin-ui/vendor/blossom-color-picker.LICENSE` | — |
+| The kit's adapter of the picker, for a page without the import map | `Hryvinskyi_AdminUi::js/admin-ui/colour-picker-adapter.js` (`IslandPageInterface::COLOUR_PICKER_ADAPTER`) | — |
+
+Every island page's import map names the script (it is in `IslandPageInterface::KIT_IMPORTS`), and the island handle
+`hryvinskyi_admin_ui_island` links the stylesheet after the kit's. A page that is not an island and opens the same
+picker links the stylesheet itself, and draws the picker through the kit's adapter rather than the library's API: the
+adapter is the one piece of code that knows that API. It is an ES module that imports nothing and exports one
+function:
+
+```ts
+createColourPicker(
+    load: (attempt: number) => Promise<PickerLibrary>,
+    report: (error: unknown) => void,
+): { open(request: { host: HTMLElement; colour: string | null; onPick(colour: string): void; onClose(): void; signal: AbortSignal }): Promise<boolean> }
+```
+
+`load` imports the picker's script (its address from the asset repository, `KIT_IMPORTS[COLOUR_PICKER_SPECIFIER]`);
+`attempt` is the number of loads that failed before, so a page that adds `?retry=<attempt>` to the address when it is
+above 0 gets a fresh fetch. `open` draws the picker into `host`, opened on `colour` (or the picker's own start), hands
+every colour shown as picked to `onPick` in lower case, calls `onClose` when the person closes it, and takes it away
+when `signal` aborts; it resolves `true` once the picker is drawn and `false` when the script could not be loaded or
+could not draw, after telling `report` why, or when `signal` aborted first. It never rejects.
 
 ### Charts
 
@@ -831,9 +903,11 @@ shapes (`--hui-radius-*`, `--hui-shadow-*`), the chart series (`--hui-series-1` 
 
 The kit's components, wording, JSON client, readers and island start are one ES module, published to the page under
 the bare specifier `@hryvinskyi/admin-ui` (`Hryvinskyi_AdminUi::js/admin-ui/kit.js`), beside the UI library's three
-entry points (`preact`, `preact/hooks`, `preact/jsx-runtime`, from `js/admin-ui/vendor/`). The sources and the build
-live in `frontend/admin-ui/`; the built files under `view/adminhtml/web/js/admin-ui/` and the declarations under
-`frontend/admin-ui/types/` are committed, and `npm run verify-build` proves they match the sources.
+entry points (`preact`, `preact/hooks`, `preact/jsx-runtime`, from `js/admin-ui/vendor/`) and the colour picker the kit
+imports on demand (`@dayflow/blossom-color-picker`, see *Colour input*). The sources and the build live in
+`frontend/admin-ui/`; the built files under `view/adminhtml/web/js/admin-ui/` and `view/adminhtml/web/css/vendor/` and
+the declarations under `frontend/admin-ui/types/` are committed, and `npm run verify-build` proves they match the
+sources.
 
 ### One copy of the kit and of Preact
 
@@ -1130,7 +1204,8 @@ public function getPhrases(): array
 ### Building the kit
 
 From `frontend/admin-ui/` (Node 22.15 or newer): `npm ci`, then `npm run check` (TypeScript, strict), `npm test`,
-`npm run build` (the browser files and the declarations) and `npm run verify-build`.
+`npm run build` (the browser files, the colour picker's stylesheet and licence copied from its package, and the
+declarations) and `npm run verify-build`.
 
 ## Browser support
 
@@ -1158,7 +1233,8 @@ License 1.1; the licence text is `OFL.txt` beside the files.
 ## License
 
 This module is licensed under the [MIT License](LICENSE). The typeface keeps its own licence, the SIL Open Font
-License 1.1. The browser kit ships Preact (MIT License) in `js/admin-ui/vendor/`, and its glyphs are path data from
+License 1.1. The browser kit ships Preact (MIT License) and BlossomColorPicker (MIT License, its licence text beside it
+as `blossom-color-picker.LICENSE`) in `js/admin-ui/vendor/`, and its glyphs are path data from
 Material Symbols by Google (Apache License 2.0), noted in the kit's source.
 
 ## Support

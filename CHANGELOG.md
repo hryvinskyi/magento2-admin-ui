@@ -5,6 +5,45 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-02
+
+### Added
+- A colour picker on every `ColourInput`: the swatch is now a button, named by the kit's new phrase `kit.colour.pick`
+  ("Pick a colour"), that opens BlossomColorPicker over it. A colour picked there reaches `onInput` as `#` and six
+  lower-case digits. Escape, a press outside the picker or a second press on the swatch closes it, and focus goes back
+  to the swatch. The picker is drawn fixed to the viewport at the swatch, so a card or a scrolling panel around the
+  field does not cut it, and it follows the swatch while the page scrolls; it closes once the swatch is scrolled out
+  of sight, since the picker keeps its bloom inside the viewport only when it opens. The picker's script is imported when a
+  picker opens, never with the kit; a load that fails, or a picker the script cannot draw, is logged to the console,
+  leaves the picker closed and the text input in use, and is tried again on the next open, under an address of its
+  own (`?retry=<n>`), since a browser does not fetch a failed module again.
+- Escape on the swatch closes its open picker and goes no further; disabling the input closes its open picker.
+- `ColourInput` takes `fieldName`: the swatch is then named after the field (the kit's new phrase
+  `kit.colour.pickFor`, "Pick a colour for %1"), so several colour inputs are told apart.
+- The kit's adapter of the picker, built on its own for a page without the import map:
+  `js/admin-ui/colour-picker-adapter.js` (`IslandPageInterface::COLOUR_PICKER_ADAPTER`), an ES module that imports
+  nothing and exports `createColourPicker(load, report)`. The build takes outputs marked `standalone`, which leave
+  nothing to the import map and may carry their own copy of a module another output bundles.
+- `ColourInput` takes `optional`: an empty value is valid (no `aria-invalid`, no message), and a value can be cleared
+  with a link button named by the kit's new phrase `kit.colour.clear` ("Clear colour"). A value that is neither empty nor a
+  colour is still invalid.
+- `ColourInput` takes `emptyLabel`, the input's placeholder while it is empty.
+- The vendored picker: `@dayflow/blossom-color-picker` 2.5.1 (MIT License), built into
+  `js/admin-ui/vendor/blossom-color-picker.js` with its licence beside it, and its stylesheet copied as is into
+  `css/vendor/blossom-color-picker.css`. Every island page's import map names it as `@dayflow/blossom-color-picker`
+  (`IslandPageInterface::KIT_IMPORTS`, with the new `COLOUR_PICKER_SPECIFIER`), and the island handle
+  `hryvinskyi_admin_ui_island` links its stylesheet after the kit's.
+- The kit's build copies files listed in `entries.mjs` (`copies`) beside what it builds, into the script directory or
+  the stylesheet directory (`--css-out`); a file to copy that is missing fails the build. `verify-build` compares the
+  stylesheet directory too.
+- `kit.colour.pick`, `kit.colour.pickFor` and `kit.colour.clear` in `en_US` and the 25 other locales.
+
+### Changed
+- The colour input's swatch is a `<button>`, with its ring drawn as a border; a disabled input disables it and the
+  clear button.
+- Every island page's import map holds five entries before the island's own. A test that compares the printed map
+  byte for byte gains the picker's entry.
+
 ## [1.3.0] - 2026-11-22
 
 ### Added

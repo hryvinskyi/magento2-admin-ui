@@ -27,7 +27,10 @@ class KitPhrases implements KitPhrasesInterface
         return [
             'kit.chart.share' => __('%1%')->render(),
             'kit.chart.values' => __('Values of the chart: %1')->render(),
+            'kit.colour.clear' => __('Clear colour')->render(),
             'kit.colour.invalid' => __('Use a six-digit colour such as #8c4a2b.')->render(),
+            'kit.colour.pick' => __('Pick a colour')->render(),
+            'kit.colour.pickFor' => __('Pick a colour for %1')->render(),
             'kit.drawer.close' => __('Close')->render(),
             'kit.failure.expired' => __('Your admin session has ended. Reload the page and sign in again.')->render(),
             'kit.failure.forbidden' => __('Your role does not allow this.')->render(),

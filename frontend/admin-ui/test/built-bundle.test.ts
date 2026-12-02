@@ -33,7 +33,7 @@ let built = '';
 function build(entries: string): void {
     execFileSync(
         process.execPath,
-        [join(WORKSPACE, 'scripts/build.mjs'), '--entries', join(WORKSPACE, entries), '--out', built],
+        [join(WORKSPACE, 'scripts/build.mjs'), '--entries', join(WORKSPACE, entries), '--out', built, '--css-out', join(built, 'css')],
         { stdio: 'pipe' },
     );
 }

@@ -6,7 +6,9 @@
 
 /**
  * Builds the kit's browser files into the module's view directory (or `--out <dir>`), from the outputs that
- * scripts/entries.mjs lists (or the list module `--entries <file>` names).
+ * scripts/entries.mjs lists (or the list module `--entries <file>` names), and writes the files the list copies as
+ * they are: into the output directory (base `js`) or into the stylesheet directory, the module's
+ * view/adminhtml/web/css/vendor/ (or `--css-out <dir>`, base `css`).
  *
  * Every output is an ES module, minified, built for ES2022. Shared specifiers are external by exact match only:
  * esbuild's own `external` option would also externalize every subpath (`preact` would swallow `preact/hooks`),
@@ -16,25 +18,38 @@
  * files are published under minified names, so an output that imports anything else fails the build. A relative
  * import that reaches into a shared specifier's own directory is kept out of the bundle as written, and so fails the
  * same way. And no source file may end up in two outputs: a module bundled twice is two copies on the page, with
- * state no one shares and classes `instanceof` does not recognise; the build fails naming it. The output is
- * deterministic (no metafile written, no timestamps), so verify-build can compare it byte for byte. With no output
- * listed, nothing is written.
+ * state no one shares and classes `instanceof` does not recognise; the build fails naming it. The one exception is a
+ * stand-alone output (`standalone: true`), built for a page that has no import map: it leaves nothing to the map
+ * (an empty `external` list, or the build fails naming it), so it carries its own copy of everything it uses, and the
+ * page that loads it loads none of the other outputs. A file to copy that is
+ * not there fails the build too, naming it. Nothing is written until every output is built and every copy read. The
+ * output is deterministic (no metafile written, no timestamps), so verify-build can compare it byte for byte. With no
+ * output and no copy listed, nothing is written.
  */
 import { build } from 'esbuild';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const WORKSPACE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = resolve(WORKSPACE, '../../view/adminhtml/web/js/admin-ui');
+const DEFAULT_CSS_OUT = resolve(WORKSPACE, '../../view/adminhtml/web/css/vendor');
 const DEFAULT_ENTRIES = join(WORKSPACE, 'scripts/entries.mjs');
 
 /**
  * @typedef {{ specifier: string, directory?: string }} Shared
- * @typedef {{ file: string, entry?: string, reexport?: string, external: string[] }} Output
- * @typedef {{ root: string, tsconfig?: string, shared: Shared[], outputs: Output[] }} Entries
+ * @typedef {{ file: string, entry?: string, reexport?: string, external: string[], standalone?: boolean }} Output
+ * @typedef {'js' | 'css'} CopyBase
+ * @typedef {{ from: string, to: string, base: CopyBase }} Copy
+ * @typedef {{ root: string, tsconfig?: string, shared: Shared[], outputs: Output[], copies: Copy[] }} Entries
  */
+
+/** The directory each base of a copy names, from the two output directories. */
+const BASES = /** @type {const} */ ({
+    js: (/** @type {{ out: string, cssOut: string }} */ dirs) => dirs.out,
+    css: (/** @type {{ out: string, cssOut: string }} */ dirs) => dirs.cssOut,
+});
 
 /**
  * Reads the list module and refuses a list it cannot build from.
@@ -52,8 +67,40 @@ async function loadEntries(file) {
         if (typeof output.file !== 'string' || sources.length !== 1 || !Array.isArray(output.external)) {
             throw new Error(`${file}: every output needs a file, exactly one of entry or reexport, and an external list`);
         }
+        if (output.standalone === true && output.external.length > 0) {
+            throw new Error(`${file}: ${output.file} is stand-alone, for a page without the import map, so it may leave nothing to it: ${output.external.join(', ')}`);
+        }
     }
-    return entries;
+    const copies = entries.copies ?? [];
+    if (!Array.isArray(copies)) {
+        throw new Error(`${file}: copies, when listed, is a list`);
+    }
+    for (const copy of copies) {
+        if (typeof copy?.from !== 'string' || typeof copy.to !== 'string' || !Object.hasOwn(BASES, copy.base)) {
+            throw new Error(`${file}: every copy needs a from, a to and a base of ${Object.keys(BASES).join(' or ')}`);
+        }
+    }
+    return { ...entries, copies };
+}
+
+/**
+ * Reads every file the list copies; fails naming the first one that is not there.
+ *
+ * @param {Entries} entries
+ * @param {{ out: string, cssOut: string }} dirs
+ * @returns {Promise<Map<string, Uint8Array>>} target path → contents
+ */
+async function readCopies(entries, dirs) {
+    const read = new Map();
+    for (const copy of entries.copies) {
+        const source = resolve(entries.root, copy.from);
+        try {
+            read.set(join(BASES[copy.base](dirs), copy.to), await readFile(source));
+        } catch (error) {
+            throw new Error(`${copy.from} cannot be copied: ${source} cannot be read`, { cause: error });
+        }
+    }
+    return read;
 }
 
 /**
@@ -158,18 +205,22 @@ function refuseTwiceBundled(inputs) {
     }
 }
 
-const { values } = parseArgs({ options: { out: { type: 'string' }, entries: { type: 'string' } } });
-const outDir = resolve(values.out ?? DEFAULT_OUT);
+const { values } = parseArgs({
+    options: { out: { type: 'string' }, 'css-out': { type: 'string' }, entries: { type: 'string' } },
+});
+const dirs = { out: resolve(values.out ?? DEFAULT_OUT), cssOut: resolve(values['css-out'] ?? DEFAULT_CSS_OUT) };
 const entries = await loadEntries(values.entries ?? DEFAULT_ENTRIES);
 
 const built = new Map();
 for (const output of entries.outputs) {
-    built.set(output.file, await buildOne(entries, outDir, output));
+    built.set(output.file, await buildOne(entries, dirs.out, output));
 }
-refuseTwiceBundled(new Map([...built].map(([file, result]) => [file, result.inputs])));
-for (const [file, result] of built) {
-    const target = join(outDir, file);
+const standalone = new Set(entries.outputs.filter((output) => output.standalone === true).map((output) => output.file));
+refuseTwiceBundled(new Map([...built].filter(([file]) => !standalone.has(file)).map(([file, result]) => [file, result.inputs])));
+const copied = await readCopies(entries, dirs);
+const written = new Map([...[...built].map(([file, result]) => [join(dirs.out, file), result.contents]), ...copied]);
+for (const [target, contents] of written) {
     await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, result.contents);
+    await writeFile(target, contents);
 }
-console.log(`Built ${built.size} files into ${outDir}`);
+console.log(`Built ${built.size} files into ${dirs.out} and copied ${copied.size} beside them`);

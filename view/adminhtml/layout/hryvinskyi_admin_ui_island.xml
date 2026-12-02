@@ -12,10 +12,15 @@
     The kit's stylesheet is linked in the head; the template links the island's own stylesheets after it, so an island
     overrides a kit rule at equal weight by order. The page title stays: a page whose island draws its own heading
     removes page.title in its own layout, and the kit's stylesheet keeps the header's actions at the right edge.
+    The colour picker's own stylesheet is linked after the kit's, so the picker the kit's colour input opens is drawn
+    on every island page; the picker's script itself is fetched only when a colour input opens it.
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <update handle="hryvinskyi_admin_ui"/>
+    <head>
+        <css src="Hryvinskyi_AdminUi::css/vendor/blossom-color-picker.css"/>
+    </head>
     <body>
         <referenceContainer name="content">
             <block class="Magento\Backend\Block\Template" name="hryvinskyi.admin_ui.island"

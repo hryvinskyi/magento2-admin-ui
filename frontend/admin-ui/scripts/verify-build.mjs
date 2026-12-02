@@ -5,10 +5,11 @@
  */
 
 /**
- * Proves the committed files are exactly what the sources build to: rebuilds the browser files and the kit's
- * declarations into a temporary directory and compares every file byte for byte with view/adminhtml/web/js/admin-ui/
- * and types/. A file that differs, is missing, or is committed without the build producing it fails the check (exit
- * code 1). Both directories belong to the build alone.
+ * Proves the committed files are exactly what the sources build to: rebuilds the browser files, the stylesheets the
+ * build copies and the kit's declarations into a temporary directory and compares every file byte for byte with
+ * view/adminhtml/web/js/admin-ui/, view/adminhtml/web/css/vendor/ and types/. A file that differs, is missing, or is
+ * committed without the build producing it fails the check (exit code 1). The three directories belong to the build
+ * alone.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
@@ -18,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const COMMITTED = resolve(ROOT, '../../view/adminhtml/web/js/admin-ui');
+const COMMITTED_CSS = resolve(ROOT, '../../view/adminhtml/web/css/vendor');
 const DECLARATIONS = resolve(ROOT, 'types');
 
 /**
@@ -73,10 +75,19 @@ const scratch = await mkdtemp(join(tmpdir(), 'admin-ui-kit-build-'));
 let problems = [];
 try {
     const fresh = join(scratch, 'js');
+    const freshCss = join(scratch, 'css');
     const declared = join(scratch, 'types');
-    execFileSync(process.execPath, [join(ROOT, 'scripts/build.mjs'), '--out', fresh], { stdio: 'inherit' });
+    execFileSync(
+        process.execPath,
+        [join(ROOT, 'scripts/build.mjs'), '--out', fresh, '--css-out', freshCss],
+        { stdio: 'inherit' },
+    );
     execFileSync(process.execPath, [join(ROOT, 'scripts/declarations.mjs'), '--out', declared], { stdio: 'inherit' });
-    problems = [...await compare(fresh, COMMITTED), ...await compare(declared, DECLARATIONS)];
+    problems = [
+        ...await compare(fresh, COMMITTED),
+        ...await compare(freshCss, COMMITTED_CSS),
+        ...await compare(declared, DECLARATIONS),
+    ];
 } finally {
     await rm(scratch, { recursive: true, force: true });
 }
@@ -85,4 +96,4 @@ if (problems.length > 0) {
     console.error(`The committed build is out of date. Run npm run build.\n  ${problems.join('\n  ')}`);
     process.exit(1);
 }
-console.log(`The committed build in ${COMMITTED} and the declarations in ${DECLARATIONS} match their sources.`);
+console.log(`The committed build in ${COMMITTED} and ${COMMITTED_CSS} and the declarations in ${DECLARATIONS} match their sources.`);
