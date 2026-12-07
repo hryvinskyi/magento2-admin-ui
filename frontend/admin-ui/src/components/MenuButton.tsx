@@ -13,10 +13,17 @@
  * action; the arrow keys move between the actions (wrapping), Home and End to the first and the last. Escape closes
  * the menu and gives focus back to the button; Tab, a press outside the menu and choosing an action close it too.
  * Choosing an action closes the menu and gives focus back to the button before the action runs.
+ *
+ * The open list stands outside the flow of the page, fixed to the window, so a card or a panel that cuts what
+ * overflows it cuts no part of the menu; where it stands is worked out from the button's own box each time the
+ * window is resized and anything on the page scrolls, since both move the button. The list keeps its place in the
+ * component's own markup: the keys, the focus moves, the name the button points at and closing on a press outside
+ * all read the one tree.
  */
 import type { JSX } from 'preact';
-import { useEffect, useId, useRef } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { tabAfterKey } from '../domain/arrow-choice.ts';
+import { placeUnder } from '../domain/popover-place.ts';
 import { Icon } from './icons.tsx';
 
 /** One action of the menu. */
@@ -58,6 +65,28 @@ const MENU_KEYS: ReadonlyMap<string, (event: KeyboardEvent, close: Close) => voi
 const itemsOf = (menu: HTMLElement | null): HTMLElement[] =>
     menu === null ? [] : Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
 
+/** Between the button and the list. */
+const GAP = 4;
+
+/**
+ * Puts the open list where it belongs around `button`: each box measured once, one pair of offsets written.
+ *
+ * The list is placed in the window's own coordinates, while `left` and `top` count from its containing block — the
+ * window, unless an ancestor of the row is drawn in a box of its own (one that holds its layout together, or is
+ * moved, scaled or filtered), which any page around a row may do. Its measured box says where the offsets it
+ * carries (none, until the first pair is written) land now, so the pair written is the one it carries plus the way
+ * still to go, and the list lands where it is asked to whatever it counts from.
+ */
+function place(button: HTMLElement, list: HTMLElement, view: Window): void {
+    const anchor = button.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    const spot = placeUnder(anchor, box, { width: view.innerWidth, height: view.innerHeight }, GAP);
+    const carried = { left: Number.parseFloat(list.style.left) || 0, top: Number.parseFloat(list.style.top) || 0 };
+
+    list.style.left = `${Math.round(carried.left + spot.left - box.left)}px`;
+    list.style.top = `${Math.round(carried.top + spot.top - box.top)}px`;
+}
+
 export function MenuButton({
     label,
     menuLabel,
@@ -75,6 +104,25 @@ export function MenuButton({
     // Read by the listener, so the latest callback counts rather than the one of the drawing that opened the menu.
     const latest = useRef(onOpenChange);
     latest.current = onOpenChange;
+
+    // Before the page is painted, so the list is never seen anywhere but at its button, and before focus moves into
+    // it, so the move scrolls nothing.
+    useLayoutEffect(() => {
+        const anchor = button.current;
+        const list = menu.current;
+        const view = root.current?.ownerDocument.defaultView;
+        if (!open || anchor === null || list === null || view === null || view === undefined) {
+            return undefined;
+        }
+        const placeIt = (): void => place(anchor, list, view);
+        placeIt();
+        const following = new AbortController();
+        // In the capture phase: what scrolls is an ancestor of the button, not the window, and a scroll of an
+        // element does not bubble.
+        view.addEventListener('scroll', placeIt, { capture: true, passive: true, signal: following.signal });
+        view.addEventListener('resize', placeIt, { passive: true, signal: following.signal });
+        return (): void => following.abort();
+    }, [open]);
 
     useEffect(() => {
         if (!open) {

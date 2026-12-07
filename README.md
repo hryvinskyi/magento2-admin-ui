@@ -298,10 +298,15 @@ cell.
 </span>
 ```
 
-The list opens under the button's right edge, 210px wide; `data-tone="danger"` draws an action that destroys
-something in the error colour. With the script (`MenuButton`) the page holds whether the menu is open; focus moves to
-the first action, the arrow keys, Home and End move between them, and Escape, Tab, a press outside or a choice close
-it.
+The list is 210px wide; `data-tone="danger"` draws an action that destroys something in the error colour. It is fixed
+to the window and the script (`MenuButton`) places it from the button's own box: at the button's right edge, under
+the button, or above the button when the window has no room for the whole list under it, and moved left when the
+button's right edge would put it past the window's edge. The placement is worked out again while the list is open
+whenever the window is resized and whenever anything scrolls, so the list follows its row; and since the list is
+outside the flow of the page, a card (`hui-card` cuts what overflows it) or a scrolling panel around the row cuts no
+part of it. Markup alone draws an open list in the window's top left corner: where it stands is the script's.
+With the script the page holds whether the menu is open; focus moves to the first action, the arrow keys, Home and
+End move between them, and Escape, Tab, a press outside or a choice close it.
 
 ### Radios
 

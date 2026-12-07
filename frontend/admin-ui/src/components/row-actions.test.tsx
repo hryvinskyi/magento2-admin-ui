@@ -6,11 +6,11 @@
 
 /**
  * The parts a list of rows acts through, found by role and accessible name: the row menu (opening, the keys inside
- * it, closing from outside, choosing an action), a switch that says "On" and "Off" in the page's words, and a message
- * strip the person can dismiss.
+ * it, closing from outside, choosing an action, where the open list stands), a switch that says "On" and "Off" in the
+ * page's words, and a message strip the person can dismiss.
  */
 import assert from 'node:assert/strict';
-import { afterEach, describe, it } from 'node:test';
+import { afterEach, describe, it, type TestContext } from 'node:test';
 import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -107,6 +107,98 @@ describe('MenuButton', () => {
         assert.deepEqual(chosen, ['delete']);
         assert.equal(screen.queryByRole('menu'), null);
         assert.equal(document.activeElement, screen.getByRole('button', { name: 'More for Product' }));
+    });
+
+    /** The size of the open list, since the test's DOM lays nothing out. */
+    const MENU = { width: 210, height: 154 };
+
+    /** A corner of its own the open list counts its offsets from, far from the window's. */
+    const CORNER = { left: 90, top: 120 };
+
+    /**
+     * Gives the test's DOM the boxes the component measures: the button stands where `button` says, and the open
+     * list stands where the offsets written on it put it — counted from a corner that is not the window's, the way
+     * an ancestor that holds its own layout together (the kit's page frame is one) counts a box fixed to the
+     * window. A list placed from the window's coordinates alone therefore reaches its button here only if the
+     * offsets are worked out from the list's own box, as it must be on a real page.
+     */
+    function laidOut(button: () => DOMRect): () => void {
+        const measured = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function (this: Element): DOMRect {
+            if (this.classList.contains('hui-menu__button')) {
+                return button();
+            }
+            if (this instanceof HTMLElement && this.classList.contains('hui-menu__list')) {
+                return new DOMRect(
+                    CORNER.left + (Number.parseFloat(this.style.left) || 0),
+                    CORNER.top + (Number.parseFloat(this.style.top) || 0),
+                    MENU.width,
+                    MENU.height,
+                );
+            }
+            return measured.call(this);
+        };
+        return (): void => void (Element.prototype.getBoundingClientRect = measured);
+    }
+
+    /** Where the open list stands, in the window's coordinates. */
+    const listBox = (): DOMRect => screen.getByRole('menu').getBoundingClientRect();
+
+    function openRowMenu(t: TestContext, button: () => DOMRect): void {
+        t.after(laidOut(button));
+        renderWithKit(<RowMenu chosen={[]} />);
+        fireEvent.click(screen.getByRole('button', { name: 'More for Product' }));
+    }
+
+    it('hangs the open list under its button, their right edges together', (t) => {
+        const button = new DOMRect(700, 300, 34, 34);
+        openRowMenu(t, () => button);
+
+        const box = listBox();
+
+        assert.deepEqual([box.top, box.right], [button.bottom + 4, button.right]);
+    });
+
+    it('stands the open list over its button when the window has no room for it under the button', (t) => {
+        const button = new DOMRect(700, window.innerHeight - 100, 34, 34);
+        openRowMenu(t, () => button);
+
+        const box = listBox();
+
+        assert.deepEqual([box.bottom, box.right], [button.top - 4, button.right]);
+    });
+
+    it('moves the open list left until it fits when its button ends past the window\'s edge', (t) => {
+        const button = new DOMRect(window.innerWidth - 10, 300, 34, 34);
+        openRowMenu(t, () => button);
+
+        const box = listBox();
+
+        assert.deepEqual([box.left, box.right], [window.innerWidth - MENU.width, window.innerWidth]);
+    });
+
+    it('works out where the open list stands again when the window is resized', (t) => {
+        const height = window.innerHeight;
+        t.after((): void => void (window.innerHeight = height));
+        const button = new DOMRect(700, 300, 34, 34);
+        openRowMenu(t, () => button);
+        assert.equal(listBox().top, button.bottom + 4, 'under the button while the window has room for it');
+
+        window.innerHeight = 420;
+        window.dispatchEvent(new Event('resize'));
+
+        assert.equal(listBox().bottom, button.top - 4);
+    });
+
+    it('works out where the open list stands again when something scrolls, the window or anything in it', (t) => {
+        let button = new DOMRect(700, 300, 34, 34);
+        openRowMenu(t, () => button);
+        assert.equal(listBox().top, button.bottom + 4);
+
+        button = new DOMRect(700, 120, 34, 34);
+        screen.getByRole('button', { name: 'Elsewhere' }).dispatchEvent(new Event('scroll'));
+
+        assert.equal(listBox().top, button.bottom + 4);
     });
 });
 

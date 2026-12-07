@@ -1802,12 +1802,15 @@
 /* ------------------------------------------------------------------------------------------------------------
  * Row menu
  *
- * A 34px glyph button at the end of a row and the menu it opens under its right edge: a 210px white list of
+ * A 34px glyph button at the end of a row and the menu it opens at its right edge: a 210px white list of
  * actions with their glyphs, a destructive one in the error colour.
+ *
+ * The list is fixed to the window, so a card or a panel that cuts what overflows it cuts no part of the menu; its
+ * offsets start at nothing and the script (`MenuButton`) writes the pair that puts it under the button, or over the
+ * button where the window has no room under it.
  * ------------------------------------------------------------------------------------------------------------ */
 
 .hui-menu {
-    position: relative;
     display: inline-flex;
 }
 
@@ -1835,9 +1838,9 @@
 }
 
 .hui-menu__list {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
     z-index: 5;
     display: flex;
     flex-direction: column;

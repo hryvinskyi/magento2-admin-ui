@@ -12,6 +12,12 @@
  * action; the arrow keys move between the actions (wrapping), Home and End to the first and the last. Escape closes
  * the menu and gives focus back to the button; Tab, a press outside the menu and choosing an action close it too.
  * Choosing an action closes the menu and gives focus back to the button before the action runs.
+ *
+ * The open list stands outside the flow of the page, fixed to the window, so a card or a panel that cuts what
+ * overflows it cuts no part of the menu; where it stands is worked out from the button's own box each time the
+ * window is resized and anything on the page scrolls, since both move the button. The list keeps its place in the
+ * component's own markup: the keys, the focus moves, the name the button points at and closing on a press outside
+ * all read the one tree.
  */
 import type { JSX } from 'preact';
 /** One action of the menu. */

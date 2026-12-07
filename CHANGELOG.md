@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-12-06
+
+### Fixed
+- A row's menu is whole again wherever its row stands. A card cuts what overflows it, to keep its rounded corners,
+  and the open list stood inside that card, so the list of the card's last row was cut off at the card's edge: a
+  menu of four actions showed one. The list is now fixed to the window and placed from the button's own box — under
+  the button, over it where the window has no room under it, and moved left where the button's right edge would put
+  it past the window's edge — so no card and no scrolling panel cuts any part of it. Where it stands is worked out
+  again while it is open, each time the window is resized and anything on the page scrolls, so it follows its
+  button. Nothing else about the menu changed: the same 210px list, the same markup and classes, the same keys and
+  the same focus moves.
+
 ## [1.4.0] - 2026-12-02
 
 ### Added
