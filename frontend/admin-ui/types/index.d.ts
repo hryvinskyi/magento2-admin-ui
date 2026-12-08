@@ -38,6 +38,7 @@ export { LinkButton, type LinkButtonProps, type LinkVariant } from './components
 export { FALLBACK_ICON, Icon, ICON_NAMES, iconOr, isIconName, type IconName, type IconProps, type IconSize, } from './components/icons.tsx';
 export { Button, DisclosureButton, ExternalLink, type ButtonProps, type ButtonVariant, type DisclosureButtonProps, type ExternalLinkProps, } from './components/Button.tsx';
 export { Card, Columns, Panel, type CardProps, type ColumnsProps, type PanelProps } from './components/Card.tsx';
+export { PaneHead, type PaneHeadProps } from './components/PaneHead.tsx';
 export { MessageStrip, Notice, type MessageAction, type MessageButtonAction, type MessageLink, type MessageLinkAction, type MessageRole, type MessageStripProps, type NoticeProps, type Tone, } from './components/Notice.tsx';
 export { Badge, type BadgeProps, type BadgeVariant } from './components/Badge.tsx';
 export { RadioCards, type RadioCardsProps, type RadioOption } from './components/RadioCards.tsx';

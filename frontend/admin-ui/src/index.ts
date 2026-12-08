@@ -131,6 +131,7 @@ export {
     type ExternalLinkProps,
 } from './components/Button.tsx';
 export { Card, Columns, Panel, type CardProps, type ColumnsProps, type PanelProps } from './components/Card.tsx';
+export { PaneHead, type PaneHeadProps } from './components/PaneHead.tsx';
 export {
     MessageStrip,
     Notice,

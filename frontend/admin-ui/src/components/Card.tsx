@@ -5,7 +5,8 @@
  */
 
 /**
- * The kit's boxes: a card groups the fields of one topic under a glyph tile and a title; a panel is the plainer
+ * The kit's boxes: a card groups the fields of one topic under a glyph tile and a title, with a muted line under the
+ * title where it has one to say and a body that runs to its edges where its content is rows; a panel is the plainer
  * box of the side column (a status, a summary); columns put the fields beside such panels, and below them when the
  * page is narrow.
  */
@@ -16,17 +17,27 @@ export interface CardProps {
     readonly icon: string;
     /** Translated. */
     readonly title: string;
+    /** Translated: a muted line under the title saying what the card holds. Without one the title stands alone. */
+    readonly subtitle?: string | undefined;
+    /** A body with no padding of its own, for rows that run to the card's edges (a list, a tree). */
+    readonly flush?: boolean | undefined;
     /** Content at the right end of the title row (a counter, a chip). */
     readonly aside?: ComponentChildren | undefined;
     readonly children: ComponentChildren;
 }
 
-export function Card({ icon, title, aside, children }: CardProps): JSX.Element {
+export function Card({ icon, title, subtitle, flush = false, aside, children }: CardProps): JSX.Element {
+    const heading = <h3 class="hui-card__title">{title}</h3>;
     return (
-        <div class="hui-card">
+        <div class={flush ? 'hui-card hui-card--flush' : 'hui-card'}>
             <div class="hui-card__head">
                 <span class="hui-card__tile"><Icon name={icon} size={20} /></span>
-                <h3 class="hui-card__title">{title}</h3>
+                {subtitle === undefined ? heading : (
+                    <div class="hui-card__heading">
+                        {heading}
+                        <p class="hui-card__subtitle">{subtitle}</p>
+                    </div>
+                )}
                 {aside === undefined ? null : <div class="hui-card__aside">{aside}</div>}
             </div>
             <div class="hui-card__body">{children}</div>

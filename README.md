@@ -175,11 +175,35 @@ A card head draws its own divider. For a line under the title, wrap the title an
 `hui-card__subtitle` is muted and sets its own margin, so a `<p>` keeps no paragraph margin from the admin theme. Out
 of a heading it sits on the title's line, as in a disclosure's summary or a heading above a listing.
 
-A card whose rows run edge to edge straight under its head takes `hui-card--flush` and leaves out
-`hui-card__body`: the head keeps no rule of its own, and the rows draw theirs. The script's `CardFrame` is that card
-with a title and a subtitle.
+A card whose rows run edge to edge straight under its head takes `hui-card--flush`: the head keeps no rule of its
+own, the rows draw theirs, and `hui-card__body` — which the card may equally leave out — carries no padding. The
+script's `CardFrame` is that card with a title and a subtitle; its `Card` takes `flush` for the same look around a
+body.
 
 `hui-panel` (`__head`, `__icon`, `__title`, `__body`) is the smaller sibling for an aside.
+
+A **pane** is a region that has taken a list's place in its column and shows one thing out of that list — the
+settings of one part, what may be added. Its head goes at the top of the card that holds it:
+
+```html
+<section class="hui-card">
+    <div class="hui-pane__head">
+        <button type="button" class="hui-pane__back" aria-label="Back to the items">
+            <svg class="hui-icon hui-icon--22" aria-hidden="true">…</svg>
+        </button>
+        <div class="hui-pane__heading">
+            <span class="hui-pane__path">Shop / Women</span>
+            <h3 class="hui-pane__title">Dresses</h3>
+        </div>
+        <span class="hui-pane__badge"><span class="hui-badge hui-badge--neutral">Category</span></span>
+    </div>
+    …the pane's groups, each drawing its own top rule…
+</section>
+```
+
+The head draws no rule of its own, the trail is cut with an ellipsis where the column is too narrow, the title breaks
+inside a word rather than widen the column, and the badge sits level with the title's first line. The script's
+`PaneHead` draws it.
 
 ### Layout
 
@@ -1106,6 +1130,10 @@ function Overview({ document }: OverviewProps) {
   answer that is not data, and anything else thrown are faults, reported with their details to the page's logger.
   `isAnsweredRefusal(error)` tells the two apart for a page's own request runner.
 - `LinkButton` is a link in a button's look; `CardFrame` a card whose rows run edge to edge.
+- `Card` takes `subtitle`, a translated line under its title saying what it holds, and `flush`, a body with no
+  padding of its own for rows that run to the card's edges. `PaneHead` is the head of a pane that has taken a list's
+  place: `onBack` with a translated `backLabel` for the way back, a translated `path` and `title`, and a `badge` for
+  the kind of thing open. It calls `onBack` and decides nothing else.
 
 ### Type-checking pure modules
 

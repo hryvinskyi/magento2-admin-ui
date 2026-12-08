@@ -26,10 +26,10 @@
  * the kit without asking. One rule, in the island section, styles the admin's own markup rather than a `hui-` class:
  * it keeps the page header's actions at the right on a kit page that removes the platform's page title.
  *
- * Sections: typeface · tokens and base · buttons and links · cards, panels, columns · layout (stack, grid, actions)
- * · messages · fields · controls · badges · status panel · code · list · facts · disclosure · island · text area ·
- * segmented control · filter chips · tabs · module navigation · data table · pager · drawer · card states · state
- * pill · progress bar · colour input · charts · store-view bar · code editor · hidden.
+ * Sections: typeface · tokens and base · buttons and links · cards, panels, columns, pane heads · layout (stack,
+ * grid, actions) · messages · fields · controls · badges · status panel · code · list · facts · disclosure · island
+ * · text area · segmented control · filter chips · tabs · module navigation · data table · pager · drawer · card
+ * states · state pill · progress bar · colour input · charts · store-view bar · code editor · hidden.
  *
  * The typeface, Source Sans 3 (SIL Open Font License 1.1, the text beside the files), is served from the module's own
  * static files: the latin subset in three weights, so the admin never asks a font service. Any glyph outside the
@@ -433,7 +433,7 @@
 }
 
 /* ------------------------------------------------------------------------------------------------------------
- * Cards, panels, columns
+ * Cards, panels, columns, pane heads
  * ------------------------------------------------------------------------------------------------------------ */
 
 .hui-card,
@@ -495,6 +495,10 @@
     border-bottom: 0;
 }
 
+.hui-card--flush > .hui-card__body {
+    padding: 0;
+}
+
 .hui-card__aside {
     margin-left: auto;
     display: flex;
@@ -554,6 +558,76 @@
     flex-direction: column;
     gap: 16px;
     min-width: 0;
+}
+
+/*
+ * The head of a pane: a region that has taken a list's place in its column and shows one thing out of it. It goes at
+ * the top of the box that holds the pane (a `hui-card`), with the trail to what is open above the title and the
+ * kind's badge at the right. The head draws no rule of its own: the groups under it draw theirs.
+ */
+.hui-pane__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 14px 14px 12px;
+}
+
+/* A 34px glyph button that leaves the pane, as quiet as a row's menu button. */
+.hui-pane__back {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--hui-radius-box);
+    cursor: pointer;
+}
+
+.hui-pane__back,
+.hui-pane__back:is(:hover, :focus, :active) {
+    background: none;
+    color: var(--hui-ink-soft);
+}
+
+.hui-pane__back:hover {
+    background: var(--hui-canvas);
+}
+
+.hui-pane__heading {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-top: 1px;
+}
+
+/* The trail to what is open: one line, cut with an ellipsis where the column is too narrow for it. */
+.hui-pane__path {
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--hui-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A title that may be any name a person typed, so it breaks inside a word rather than widen the column. */
+.hui-pane__title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--hui-ink);
+    overflow-wrap: anywhere;
+}
+
+/* The kind's badge, level with the title's first line rather than with the trail above it. */
+.hui-pane__badge {
+    flex: none;
+    margin-top: 6px;
 }
 
 /* ------------------------------------------------------------------------------------------------------------
