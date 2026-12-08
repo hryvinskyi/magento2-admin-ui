@@ -57,6 +57,7 @@ declare const GLYPHS: {
     readonly expand_less: 'M480-554 283-357l-43-43 240-240 240 240-43 43-197-197Z';
     readonly expand_more: 'M480-344 240-584l43-43 197 197 197-197 43 43-240 240Z';
     readonly fact_check: string;
+    readonly filter_alt: string;
     readonly filter_alt_off: string;
     readonly flag: string;
     readonly format_list_numbered: string;
@@ -64,6 +65,7 @@ declare const GLYPHS: {
     readonly home: string;
     readonly hourglass_empty: string;
     readonly hourglass_top: string;
+    readonly image: string;
     readonly info: string;
     readonly inventory: string;
     readonly inventory_2: string;
@@ -71,6 +73,7 @@ declare const GLYPHS: {
     readonly language: string;
     readonly lightbulb: string;
     readonly link: string;
+    readonly list: string;
     readonly local_shipping: string;
     readonly location_on: string;
     readonly lock: string;
@@ -95,6 +98,7 @@ declare const GLYPHS: {
     readonly schedule: string;
     readonly search: string;
     readonly search_off: string;
+    readonly shopping_bag: string;
     readonly south_east: 'M364-200v-60h294L160-758l42-42 498 498v-294h60v396H364Z';
     readonly storefront: string;
     readonly style: string;
@@ -105,6 +109,7 @@ declare const GLYPHS: {
     readonly travel_explore: string;
     readonly tune: string;
     readonly upload: string;
+    readonly view_column: string;
     readonly view_list: string;
     readonly visibility: string;
     readonly visibility_off: string;
