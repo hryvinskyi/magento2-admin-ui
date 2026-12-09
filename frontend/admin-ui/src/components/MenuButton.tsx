@@ -9,10 +9,16 @@
  * a menu and whether it is open, the menu is named, and each action is a menu item with its glyph. An action that
  * destroys something is drawn in the error tone.
  *
+ * An action may be there and not available: it is drawn in the disabled ink as a button nobody can press, so a menu
+ * keeps the same actions in the same order from row to row instead of letting the ones below an action this row has
+ * no use for move up under the pointer. It is still a menu item, so whoever reads the screen is told the action is
+ * there and unavailable, and it is passed over by everything that takes an action: the keys below walk only the
+ * actions that can be taken, and none of the others ever runs.
+ *
  * The page holds whether the menu is open, so it can mark the row while it is. Opening moves focus to the first
- * action; the arrow keys move between the actions (wrapping), Home and End to the first and the last. Escape closes
- * the menu and gives focus back to the button; Tab, a press outside the menu and choosing an action close it too.
- * Choosing an action closes the menu and gives focus back to the button before the action runs.
+ * action that can be taken; the arrow keys move between those actions (wrapping), Home and End to the first and the
+ * last. Escape closes the menu and gives focus back to the button; Tab, a press outside the menu and choosing an
+ * action close it too. Choosing an action closes the menu and gives focus back to the button before the action runs.
  *
  * The open list stands outside the flow of the page, fixed to the window, so a card or a panel that cuts what
  * overflows it cuts no part of the menu; where it stands is worked out from the button's own box each time the
@@ -35,6 +41,8 @@ export interface MenuAction {
     readonly icon?: string | undefined;
     /** `danger` for an action that destroys something. */
     readonly tone?: 'neutral' | 'danger' | undefined;
+    /** True for an action the menu shows but nobody can take: it is announced and it never runs. */
+    readonly disabled?: boolean | undefined;
     readonly onSelect: () => void;
 }
 
@@ -62,8 +70,9 @@ const MENU_KEYS: ReadonlyMap<string, (event: KeyboardEvent, close: Close) => voi
     ['Tab', (_event: KeyboardEvent, close: Close): void => close(false)],
 ]);
 
+/** The items the keys walk and focus lands on: the actions that can be taken, in the order the menu draws them. */
 const itemsOf = (menu: HTMLElement | null): HTMLElement[] =>
-    menu === null ? [] : Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    (menu === null ? [] : Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])')));
 
 /** Between the button and the list. */
 const GAP = 4;
@@ -193,6 +202,7 @@ export function MenuButton({
                             tabIndex={-1}
                             class="hui-menu__item"
                             data-tone={action.tone ?? 'neutral'}
+                            disabled={action.disabled === true}
                             onClick={() => choose(action)}
                         >
                             {action.icon === undefined ? null : <Icon name={action.icon} size={18} />}

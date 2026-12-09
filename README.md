@@ -319,20 +319,26 @@ cell.
             aria-expanded="true" aria-controls="m1">…</button>
     <div id="m1" role="menu" class="hui-menu__list" aria-label="Product">
         <button type="button" role="menuitem" class="hui-menu__item" data-tone="neutral">… Duplicate</button>
+        <button type="button" role="menuitem" class="hui-menu__item" data-tone="neutral" disabled>… Move up</button>
         <button type="button" role="menuitem" class="hui-menu__item" data-tone="danger">… Delete</button>
     </div>
 </span>
 ```
 
-The list is 210px wide; `data-tone="danger"` draws an action that destroys something in the error colour. It is fixed
-to the window and the script (`MenuButton`) places it from the button's own box: at the button's right edge, under
-the button, or above the button when the window has no room for the whole list under it, and moved left when the
-button's right edge would put it past the window's edge. The placement is worked out again while the list is open
-whenever the window is resized and whenever anything scrolls, so the list follows its row; and since the list is
-outside the flow of the page, a card (`hui-card` cuts what overflows it) or a scrolling panel around the row cuts no
-part of it. Markup alone draws an open list in the window's top left corner: where it stands is the script's.
-With the script the page holds whether the menu is open; focus moves to the first action, the arrow keys, Home and
-End move between them, and Escape, Tab, a press outside or a choice close it.
+The list is 210px wide; `data-tone="danger"` draws an action that destroys something in the error colour. An action
+the row cannot take carries `disabled` (`MenuAction.disabled`): it is drawn in the disabled ink, nothing happens
+under the pointer, and it is still a menu item, so a menu keeps the same actions in the same order from row to row
+and a screen reader says the action is there and unavailable.
+
+The list is fixed to the window and the script (`MenuButton`) places it from the button's own box: at the button's
+right edge, under the button, or above the button when the window has no room for the whole list under it, and
+moved left when the button's right edge would put it past the window's edge. The placement is worked out again
+while the list is open whenever the window is resized and whenever anything scrolls, so the list follows its row;
+and since the list is outside the flow of the page, a card (`hui-card` cuts what overflows it) or a scrolling panel
+around the row cuts no part of it. Markup alone draws an open list in the window's top left corner: where it
+stands is the script's. With the script the page holds whether the menu is open; focus moves to the first action
+that can be taken, the arrow keys, Home and End move between those actions, and Escape, Tab, a press outside or a
+choice close it.
 
 ### Radios
 

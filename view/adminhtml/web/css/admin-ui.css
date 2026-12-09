@@ -1956,6 +1956,17 @@
     color: var(--hui-error-ink);
 }
 
+/*
+ * An action the menu shows that nobody can take: last, so it holds whatever tone the action carries, and in the
+ * disabled ink with nothing under the pointer, since there is nothing to press.
+ */
+.hui-menu__item:disabled,
+.hui-menu__item:disabled:is(:hover, :focus, :active) {
+    color: var(--hui-disabled-ink);
+    cursor: default;
+    background: none;
+}
+
 /* ------------------------------------------------------------------------------------------------------------
  * Tabs
  * ------------------------------------------------------------------------------------------------------------ */

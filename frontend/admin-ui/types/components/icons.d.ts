@@ -25,7 +25,9 @@ declare const GLYPHS: {
     readonly add: 'M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z';
     readonly apartment: string;
     readonly arrow_back: 'm274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z';
+    readonly arrow_downward: 'M450-800v526L202-522l-42 42 320 320 320-320-42-42-248 248v-526h-60Z';
     readonly arrow_forward: 'M686-450H160v-60h526L438-758l42-42 320 320-320 320-42-42 248-248Z';
+    readonly arrow_upward: 'M450-160v-526L202-438l-42-42 320-320 320 320-42 42-248-248v526h-60Z';
     readonly article: string;
     readonly assignment_return: string;
     readonly block: string;
@@ -51,6 +53,7 @@ declare const GLYPHS: {
     readonly done_all: string;
     readonly download: string;
     readonly draft: string;
+    readonly drag_indicator: string;
     readonly edit: string;
     readonly edit_note: string;
     readonly error: string;
@@ -77,6 +80,7 @@ declare const GLYPHS: {
     readonly local_shipping: string;
     readonly location_on: string;
     readonly lock: string;
+    readonly more_horiz: string;
     readonly more_vert: string;
     readonly near_me: 'M527-120 413-413 120-527v-43l720-270-270 720h-43Zm18-114 192-503-502 192 224 86 86 225Zm-86-225Z';
     readonly open_in_new: string;

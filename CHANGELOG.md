@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one thing out of that list, with the way back, the trail to what is open, its title and a badge for its kind. It
   calls `onBack` and decides nothing about what the column shows next.
 - Five glyphs: `filter_alt`, `image`, `list`, `shopping_bag` and `view_column`.
+- `MenuAction` takes `disabled`, for an action a row's menu shows that nobody can take: it is drawn in the disabled
+  ink as a `button[disabled]`, the keys that walk the menu pass over it, focus opens on the first action that can be
+  taken, and its `onSelect` never runs. It stays a menu item, so a menu keeps the same actions in the same order
+  from row to row and a screen reader says the action is there and unavailable. Every action without the member is
+  as it was.
+- Four glyphs: `arrow_downward`, `arrow_upward`, `drag_indicator` and `more_horiz`.
 
 ## [1.4.1] - 2026-12-06
 
