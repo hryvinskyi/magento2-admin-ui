@@ -7,7 +7,7 @@ typeface they are drawn in. A
 module that wants the look composes these classes in its own markup. A page that does not ask for the kit never loads
 it.
 
-The module has three parts:
+The module has four parts:
 
 - **The stylesheet** (`hui-*` classes) and its typeface, linked by a layout handle. Server-rendered markup draws every
   part with the classes alone.
@@ -18,6 +18,8 @@ The module has three parts:
   document, the import map that resolves the kit and the UI library, and its entry module — and the module page: a
   module's header, tabs, store views, links, permissions and wording built into that document on the server and read
   and drawn by the browser kit.
+- **The POST helper** (`Hryvinskyi_AdminUi/js/admin-post`): a RequireJS module that posts form fields to an admin
+  endpoint for the scripts of pages that are not islands.
 
 ## Screenshots
 
@@ -1164,6 +1166,19 @@ const answer = await client.get(urls.snippet, { signal, query: { id }, answered:
 
 A named status still fails as `expired` when the response was redirected, and as the status would fail had it not
 been named when its body is not JSON or is the admin's expired answer.
+
+### The POST helper for RequireJS scripts
+
+A RequireJS script of an admin page that is not an island posts through `Hryvinskyi_AdminUi/js/admin-post`.
+`create({ fetch, AbortSignal, timeoutMs })` gives a `post(url, fields, signal)`. `fields` is a list of
+`[name, value]` pairs, sent in that order, and the caller puts the form key among them. The fields go form-encoded with
+`isAjax=true` and the `X-Requested-With` header, so an ended session is answered with the admin's expired JSON instead
+of the sign-in page, and the request is cut off after `timeoutMs` (10 seconds when left out) or when `signal` aborts.
+A wrong form key is not answered with JSON: the admin redirects, and the page it ends on comes back as `answered`
+with status 200 and `json` `undefined`.
+The promise always resolves, to `{ kind: 'answered', status, json }` (`json` is `undefined` when the body is not
+JSON), `{ kind: 'failed' }` (no answer: the network, or the deadline) or `{ kind: 'aborted' }`; reading the answer is
+the caller's. Nothing is retried. `Test/Js/types/admin-post.d.ts` declares the module for a caller's type check.
 
 ### The kit's wording
 

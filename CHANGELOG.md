@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-09
+
+### Added
+- An admin POST helper other modules share, as the RequireJS module `Hryvinskyi_AdminUi/js/admin-post`: it posts
+  form fields to one of the admin's endpoints as an AJAX request, with a deadline and an optional abort signal, and
+  answers what came back — the status and the JSON body, no answer, or aborted. Its promise always resolves.
+- `Card` takes `subtitle`, a translated line under its title that says what the card holds, and `flush`, a body with no
+  padding of its own for rows that run to the card's edges. In markup, `hui-card__body` inside `hui-card--flush`
+  carries no padding.
+- `PaneHead` and the `hui-pane__*` classes: the head of a region that has taken a list's place in its column and shows
+  one thing out of that list, with the way back, the trail to what is open, its title and a badge for its kind. It
+  calls `onBack` and decides nothing about what the column shows next.
+- Five glyphs: `filter_alt`, `image`, `list`, `shopping_bag` and `view_column`.
+
 ## [1.4.1] - 2026-12-06
 
 ### Fixed
