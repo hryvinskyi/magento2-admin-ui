@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Every phrase in the dictionaries of all 26 locales. The new rows are machine-translated.
+
 ### Changed
 - Icons draw the glyphs the page prints instead of drawings bundled in the kit, which loses about 30 KB. Every admin
   island page prints the admin area's declared glyphs from `hryvinskyi/magento2-icons` in the island document's
@@ -19,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the glyphs the kit's own parts draw.
 - A press outside an open row menu (`MenuButton`) closes the menu and does nothing else: the control under the pointer
   takes the next press.
+- An open row menu takes the keyboard before the page is painted, so a key pressed right after the menu opens is not
+  lost, and a menu that has closed spends no press.
 - A row menu is 220 pixels wide, and an action that destroys something is drawn in the error colour.
 - A muted `Notice` draws its glyph outlined.
 - Text inside `.hui` takes the line height of its typeface wherever it sets none, instead of the admin theme's 1.36, and

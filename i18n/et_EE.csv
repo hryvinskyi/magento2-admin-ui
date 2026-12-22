@@ -23,3 +23,7 @@
 "%1 of %2 characters","%1 / %2 märki"
 "Your admin session has ended. Reload the page and sign in again.","Teie administraatori seanss on lõppenud. Laadige leht uuesti ja logige uuesti sisse."
 "Your role does not allow this.","Teie roll ei luba seda."
+"%1 page","%1 leht"
+"%1 pages","%1 lehte"
+"%1 product","%1 toode"
+"%1 products","%1 toodet"

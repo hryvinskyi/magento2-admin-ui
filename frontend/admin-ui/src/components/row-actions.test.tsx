@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, type TestContext } from 'node:test';
 import { cleanup, fireEvent, screen } from '@testing-library/preact';
-import type { JSX } from 'preact';
+import { render, type JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { MenuButton, MessageStrip, Switch } from '@hryvinskyi/admin-ui';
 import { phraseLog, renderWithKit, testKit } from '../../test/support/kit.tsx';
@@ -88,6 +88,40 @@ describe('MenuButton', () => {
         assert.equal(screen.queryByRole('menu'), null);
         assert.equal(button.getAttribute('aria-expanded'), 'false');
         assert.equal(document.activeElement, button);
+    });
+
+    it('hears a key pressed before the page is painted with it open, and spends no press made before it is painted closed', () => {
+        const host = document.body.appendChild(document.createElement('div'));
+        const asked: boolean[] = [];
+        const pressed: string[] = [];
+        // Drawn without the wrapper that runs what waits for the paint, so the page is seen as it stands before it.
+        const draw = (open: boolean): void => render(
+            <div>
+                <MenuButton
+                    label="More for Product"
+                    menuLabel="Product"
+                    open={open}
+                    onOpenChange={(next) => asked.push(next)}
+                    actions={[{ key: 'copy', label: 'Duplicate', onSelect: () => undefined }]}
+                />
+                <button type="button" onClick={() => pressed.push('elsewhere')}>Elsewhere</button>
+            </div>,
+            host
+        );
+        try {
+            draw(true);
+            fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+            assert.deepEqual(asked, [false], 'the key closes the menu');
+
+            draw(false);
+            const elsewhere = screen.getByRole('button', { name: 'Elsewhere' });
+            fireEvent.pointerDown(elsewhere);
+            fireEvent.click(elsewhere);
+            assert.deepEqual(pressed, ['elsewhere'], 'the press does what it was made for');
+        } finally {
+            render(null, host);
+            host.remove();
+        }
     });
 
     it('closes when something outside it is pressed, and stays open for a press inside', () => {

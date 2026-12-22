@@ -23,3 +23,7 @@
 "%1 of %2 characters","%1 / %2 merkkiä"
 "Your admin session has ended. Reload the page and sign in again.","Ylläpitoistuntosi on päättynyt. Lataa sivu uudelleen ja kirjaudu sisään uudelleen."
 "Your role does not allow this.","Roolisi ei salli tätä."
+"%1 page","%1 sivu"
+"%1 pages","%1 sivua"
+"%1 product","%1 tuote"
+"%1 products","%1 tuotetta"

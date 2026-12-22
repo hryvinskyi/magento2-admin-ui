@@ -28,7 +28,7 @@
  * all read the one tree.
  */
 import type { JSX } from 'preact';
-import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { tabAfterKey } from '../domain/arrow-choice.ts';
 import { placeUnder } from '../domain/popover-place.ts';
 import { Icon } from './icons.tsx';
@@ -135,7 +135,8 @@ export function MenuButton({
         return (): void => following.abort();
     }, [open]);
 
-    useEffect(() => {
+    // Before the page is painted as well, so an open menu misses no key and a closed one spends no press.
+    useLayoutEffect(() => {
         if (!open) {
             return undefined;
         }
