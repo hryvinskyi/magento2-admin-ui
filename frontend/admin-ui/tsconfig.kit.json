@@ -10,5 +10,5 @@
     },
     "include": [],
     "exclude": [],
-    "files": ["src/index.ts", "src/pure.ts"]
+    "files": ["src/index.ts", "src/pure.ts", "src/testing.ts"]
 }

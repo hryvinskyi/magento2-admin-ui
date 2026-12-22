@@ -9,16 +9,17 @@
  * The server prints, for an island named `NAME`, a root `[data-role="NAME"]` holding a loading line
  * (`[data-role="NAME-loading"]`) and the island's document as JSON
  * (`<script type="application/json" data-role="NAME-config">`), and puts the translated failure text on the root
- * (`data-failed-text`). The document is `{"kit": {"locale": …, "phrases": {…}}, "page": <any JSON>}`.
+ * (`data-failed-text`). The document is `{"kit": {"locale": …, "phrases": {…}, "icons": {…}}, "page": <any JSON>}`.
  *
  * - Every root of the name mounts once, however often starting is asked for.
  * - Starting works whether the document is still loading or long finished.
- * - The kit's part is read strictly and becomes the kit's translator; the page's part reaches `mount` as it came,
- *   for the page's own parser.
- * - What `mount(root, page)` returns is rendered into the root inside the `KitProvider`, in place of the loading
- *   line and the document.
+ * - The kit's part is read strictly and becomes the kit's translator and the glyphs its icons draw; the page's part
+ *   reaches `mount` as it came, for the page's own parser.
+ * - What `mount(root, page)` returns is rendered into the root inside the `KitProvider` and the `IconsProvider`, in
+ *   place of the loading line and the document.
  * - A document that cannot be read, or a `mount` (or a first render) that throws, shows the root's failure text in
- *   place of the loading line; the details, with the first wrong path, go to the logger. Nothing half-read reaches
+ *   place of the loading line and takes away the grey rows the page may have printed under it
+ *   (`[data-role="NAME-rows"]`); the details, with the first wrong path, go to the logger. Nothing half-read reaches
  *   the screen.
  * - A kit phrase the document lacks shows as its key and is logged once.
  */

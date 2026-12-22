@@ -12,20 +12,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { cleanup, fireEvent, screen } from '@testing-library/preact';
-import { render } from 'preact';
-import { CardState, Icon, MessageStrip, Notice, type CardStateAction, type MessageAction } from '@hryvinskyi/admin-ui';
-import { renderWithKit } from '../../test/support/kit.tsx';
+import { CardState, MessageStrip, Notice, type CardStateAction, type MessageAction } from '@hryvinskyi/admin-ui';
+import { glyphPath, renderWithKit } from '../../test/support/kit.tsx';
 
 afterEach(cleanup);
 
 const LINK_LOOK = 'hui-button hui-button--tertiary hui-button--anchor';
 
-/** The path a glyph draws, to tell which glyph an element holds. */
-function glyphPath(name: string): string | null {
-    const scratch = document.createElement('div');
-    render(<Icon name={name} />, scratch);
-    return scratch.querySelector('path')?.getAttribute('d') ?? null;
-}
 
 const pathsIn = (element: Element): (string | null)[] =>
     [...element.querySelectorAll('path')].map((path) => path.getAttribute('d'));

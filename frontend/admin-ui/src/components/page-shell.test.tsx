@@ -61,10 +61,55 @@ describe('PageShell', () => {
         assert.ok(within(screen.getByRole('main')).getByText('The rows'));
     });
 
-    it('leaves the actions out when the page has none', () => {
+    it('draws only what it is given: no actions, no link back and no bar on a page that passes none', () => {
         const { container } = renderWithKit(<PageShell shell={document.shell} icon="data_object"><p>x</p></PageShell>);
+        const page = container.querySelector('.hui-page');
 
         assert.equal(container.querySelector('.hui-page__actions'), null);
+        assert.equal(container.querySelector('.hui-page__module')?.querySelector('a'), null);
+        assert.equal(container.querySelector('.hui-page__module')?.textContent, 'Vendor Module');
+        assert.equal(container.querySelector('.hui-page__bar'), null);
+        assert.deepEqual([...(page?.children ?? [])].map((part) => part.tagName.toLowerCase()), ['header', 'nav', 'p']);
+        assert.ok(screen.getByRole('heading', { level: 1, name: 'Reports' }));
+    });
+
+    it('names the page with the title it is given in place of the document\'s, and keeps the module\'s name', () => {
+        renderWithKit(<PageShell shell={document.shell} icon="data_object" title="Summer sale"><p>x</p></PageShell>);
+
+        assert.ok(screen.getByRole('heading', { level: 1, name: 'Summer sale' }));
+        assert.equal(screen.queryByRole('heading', { name: 'Reports' }), null);
+        assert.ok(screen.getByText('Vendor Module'));
+    });
+
+    it('follows the module\'s name with a separator and a link one step up', () => {
+        const { container } = renderWithKit(
+            <PageShell shell={document.shell} icon="data_object" trail={{ label: 'Menus', href: 'https://admin.test/menus/' }}>
+                <p>x</p>
+            </PageShell>,
+        );
+        const line = container.querySelector('.hui-page__module');
+
+        assert.ok(line instanceof HTMLElement);
+        assert.equal(line.textContent, 'Vendor Module\u203aMenus');
+        assert.equal(line.querySelector('[aria-hidden="true"]')?.textContent, '\u203a');
+        const links = within(line).getAllByRole('link');
+        assert.deepEqual(links.map((link) => [link.textContent, link.getAttribute('href')]), [['Menus', 'https://admin.test/menus/']]);
+    });
+
+    it('puts a bar between the navigation and the main column, and holds what the page gives it', () => {
+        const { container } = renderWithKit(
+            <PageShell shell={document.shell} icon="data_object" bar={<label>Version</label>}>
+                <PageMain><p>The rows</p></PageMain>
+            </PageShell>,
+        );
+        const page = container.querySelector('.hui-page');
+        const parts = [...(page?.children ?? [])];
+        const bar = parts[2];
+
+        assert.ok(bar instanceof HTMLDivElement);
+        assert.deepEqual(parts.map((part) => part.tagName.toLowerCase()), ['header', 'nav', 'div', 'main']);
+        assert.equal(bar.className, 'hui-page__bar');
+        assert.ok(within(bar).getByText('Version'));
     });
 });
 
@@ -92,9 +137,11 @@ describe('CardFrame with an aside', () => {
             </div>,
         );
         const asides = container.querySelectorAll('.hui-card__head > .hui-card__aside');
+        const aside = asides[0];
 
+        assert.ok(aside instanceof HTMLDivElement);
         assert.equal(asides.length, 1);
-        assert.ok(within(asides[0] as HTMLElement).getByRole('textbox', { name: 'Search' }));
+        assert.ok(within(aside).getByRole('textbox', { name: 'Search' }));
     });
 });
 

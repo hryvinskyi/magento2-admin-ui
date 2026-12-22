@@ -113,8 +113,22 @@ a `hui-tokens` root without `hui`, the rule does not apply.
 
 ## Components
 
-Icons are the module's own inline SVG; the kit sizes them with `hui-icon hui-icon--14` … `hui-icon--30` (in steps of
-two) and colours them with `currentColor`. `hui-icon--spin` turns a glyph once a second and holds it still for a
+Icons are inline SVG drawn from the glyphs the page prints, which come from the icon sets of
+`hryvinskyi/magento2-icons` (Material Symbols, outlined and filled); the kit's bundle carries no drawing. The kit
+sizes them with `hui-icon hui-icon--14` … `hui-icon--30` (in steps of two) and colours them with `currentColor`.
+
+Every admin island page prints the glyphs the admin area declares, in the island document's `kit.icons`, and
+`startIsland` hands them to every `Icon` inside the island. The kit declares its own glyphs and the general ones admin
+screens draw in `etc/adminhtml/di.xml`. A module whose screens draw a glyph the page does not print yet declares it in
+its own `etc/adminhtml/di.xml`, as an item of the `names` argument of `Hryvinskyi\Icons\Model\PageGlyphs` (set code,
+then name), or provides names known only at run time with a glyph names provider (`providers`); a name the icon sets
+lack is logged. `<Icon name="…">` draws the outlined glyph, `filled` the filled one where the page printed it, and a
+name the page did not print draws the fallback glyph (`tune`). An island's own tests wrap what they render in
+`IconsProvider` with a library made by `parseGlyphLibrary(…)`, so an icon draws a glyph there too; the kit's test
+entry, `@hryvinskyi/admin-ui/testing`, makes one from a list of names (`createTestGlyphs(names)`, with its `Provider` and a
+`glyphPath(name)` that fails the test for a name the list lacks). It is a source the tests of a package load (a resolve
+hook maps the specifier to `frontend/admin-ui/src/testing.ts`, and the package's tsconfig maps it to
+`types/testing.d.ts`) and no browser file contains it. `hui-icon--spin` turns a glyph once a second and holds it still for a
 person who asks for reduced motion; the script's `Icon` puts it on the progress glyph (`progress_activity`) wherever
 that glyph is drawn, because it only ever means "working", and on no other. `hui-sr-only` hides a text visually and keeps it for screen readers.
 
@@ -278,6 +292,9 @@ look with an arrow after its words. An action is one or the other, never both.
 
 `hui-origin` shows where a value comes from; `hui-origin--own` marks a value set at this level.
 
+The script's `FieldRow` draws the help line between the label and the control, or under the control and above the
+problems with `helpPlacement="below"`; a row that passes nothing is unchanged.
+
 ### Input and select
 
 ```html
@@ -374,7 +391,8 @@ Without `hui-radios--cards` the radios are plain. `aria-disabled="true"` on the 
 `hui-badge--on`, `hui-badge--off` and `hui-badge--warn` with `hui-badge__dot` draw a state as a dot and a word:
 on in green, off in grey, and in the warning tone a state that is on with a reservation. `hui-badge--source` makes
 room for a leading icon. The script's `Badge` with `variant="warn"` draws the dot, or the glyph given as `icon` in its
-place (`<Badge variant="warn" icon="warning">2 warnings</Badge>`).
+place (`<Badge variant="warn" icon="warning">2 warnings</Badge>`), or neither for a count that is not a state
+(`<Badge variant="warn" dot={false}>3 changes</Badge>`).
 
 ### Status panel
 
@@ -579,6 +597,11 @@ the window, and then the main column's padding shrinks and `hui-columns` stack. 
 `@container hui-page (max-width: 900px)` for its own narrow rules. The script's `PageShell` and `PageMain` draw it
 from a module page's document.
 
+`PageShell` takes three optional parts for a page that edits one thing: `title` is the heading in place of the
+document's page name, `trail` (`{ label, href }`) follows the module's name above the heading with a `›` and a link
+one step up, and `bar` is a row under the navigation (`hui-page__bar`, as wide as the page, wrapping its controls).
+A page that passes none draws the frame as before.
+
 ### Data table
 
 ```html
@@ -660,6 +683,20 @@ the error colour. The behaviour needs the script (`Drawer`): Escape, a click on 
 `onClose`; focus moves in on opening and Tab cycles inside; the page behind does not scroll; on closing, focus returns
 to the element named by `returnFocusId` — `rowOpenerId(tableId, rowKey)` for a table row, found again even when the row
 was drawn anew — or else to the element that had focus when the drawer opened.
+
+### Skeleton
+
+```html
+<section class="hui-card hui-skeleton" role="status" aria-busy="true" aria-label="Loading the menu">
+    <div class="hui-skeleton__title"><span class="hui-skeleton__head" style="width: 38%"></span></div>
+    <div class="hui-skeleton__row"><span class="hui-skeleton__box"></span><span class="hui-skeleton__bar" style="width: 62%"></span></div>
+    <div class="hui-skeleton__block" style="height: 420px"></div>
+</section>
+```
+
+What a card shows while its content loads. The script's `Skeleton` takes the region's `label` (the words a screen
+reader hears, translated by the page), `bars` (one row for each width, in percent), and optionally `head` (a title
+bar's width in percent) and `block` (a block's height in pixels). It draws no text.
 
 ### Card states
 
@@ -1013,8 +1050,9 @@ its own `tsconfig.json`:
    startIsland({ name: 'vendor-records', mount: (root, page) => <RecordsPage {...parseRecordsPage(page)} /> });
    ```
 
-   The page prints the root with its loading line, the island's document
-   `{"kit": {"locale": …, "phrases": {…}}, "page": …}` in a JSON script block, then the import map (the kit's modules
+   The page prints the root with its loading line — and, under it, the grey rows an island that implements
+   `Api\Page\LoadingRowsInterface` asks for —, the island's document
+   `{"kit": {"locale": …, "phrases": {…}, "icons": {…}}, "page": …}` in a JSON script block, then the import map (the kit's modules
    first) and the entry module. `startIsland` mounts each root once, whenever it runs, reads the kit's part strictly and
    hands the page's part to `mount` unread, for the island's own parser; a document that cannot be read or a mount that
    throws shows the root's failure line and logs the details.

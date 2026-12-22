@@ -23,3 +23,7 @@
 "%1 of %2 characters","Символів: %1 / %2"
 "Your admin session has ended. Reload the page and sign in again.","Ваш сеанс адміністратора завершився. Перезавантажте сторінку й увійдіть знову."
 "Your role does not allow this.","Ваша роль цього не дозволяє."
+"%1 page","%1 сторінка"
+"%1 pages","Сторінок: %1"
+"%1 product","%1 товар"
+"%1 products","Товарів: %1"

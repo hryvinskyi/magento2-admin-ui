@@ -5,11 +5,13 @@
  */
 
 /**
- * The document the server prints inside an island's root: `{"kit": {"locale": "<code>", "phrases": {…}}, "page":
- * <any JSON>}`. The kit's part is read here, strictly — the admin user's locale and the kit's translated phrases;
- * the page's part belongs to the page, so it is handed on as it came, for the page's own parser to read.
+ * The document the server prints inside an island's root: `{"kit": {"locale": "<code>", "phrases": {…}, "icons":
+ * {…}}, "page": <any JSON>}`. The kit's part is read here, strictly — the admin user's locale, the kit's translated
+ * phrases and the glyphs the page printed for the kit's icons (`glyph-library.ts`; a page that prints none may leave
+ * `icons` out); the page's part belongs to the page, so it is handed on as it came, for the page's own parser to read.
  */
-import { at, ContractError, filledText, record, text } from './readers.ts';
+import { EMPTY_GLYPH_LIBRARY, readGlyphLibrary, type GlyphLibrary } from './glyph-library.ts';
+import { at, ContractError, filledText, optional, record, text } from './readers.ts';
 
 /** What the kit needs to word its components. */
 export interface KitDocument {
@@ -17,6 +19,8 @@ export interface KitDocument {
     readonly locale: string;
     /** The kit's phrases, translated, by key. */
     readonly phrases: ReadonlyMap<string, string>;
+    /** The glyphs the page printed for the kit's icons. */
+    readonly icons: GlyphLibrary;
 }
 
 export interface IslandDocument {
@@ -41,6 +45,7 @@ export function parseIslandDocument(value: unknown): IslandDocument {
         kit: {
             locale: filledText(kit['locale'], '$.kit.locale'),
             phrases: readPhrases(kit['phrases'], '$.kit.phrases'),
+            icons: optional(kit, 'icons', '$.kit', readGlyphLibrary) ?? EMPTY_GLYPH_LIBRARY,
         },
         page: fields['page'],
     };

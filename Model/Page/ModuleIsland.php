@@ -11,6 +11,7 @@ namespace Hryvinskyi\AdminUi\Model\Page;
 
 use Hryvinskyi\AdminUi\Api\Page\AdminRoutesInterface;
 use Hryvinskyi\AdminUi\Api\Page\IslandInterface;
+use Hryvinskyi\AdminUi\Api\Page\LoadingRowsInterface;
 use Hryvinskyi\AdminUi\Api\Page\ModuleNavigationInterface;
 use Hryvinskyi\AdminUi\Api\Page\PageContentInterface;
 use Hryvinskyi\AdminUi\Api\Page\PagePermissionsInterface;
@@ -40,13 +41,14 @@ use Magento\Framework\Data\Form\FormKey;
  * - `permissions`: `{name: bool}`, what the admin may do;
  * - `data`: the page's first data.
  *
- * An empty member is printed as an empty JSON object. The pages' shared stylesheet is linked by their layout handle;
+ * An empty member is printed as an empty JSON object. A content that also implements LoadingRowsInterface has its grey
+ * rows drawn while the page loads. The pages' shared stylesheet is linked by their layout handle;
  * `styles` names the stylesheets one page needs on top of it (a component's own, linked after the kit's), as file ids
  * the page host checks.
  *
  * @phpstan-import-type JsonObject from IslandInterface
  */
-class ModuleIsland implements IslandInterface
+class ModuleIsland implements IslandInterface, LoadingRowsInterface
 {
     /**
      * @param PagePhrasesInterface $phrases The page's wording
@@ -166,5 +168,15 @@ class ModuleIsland implements IslandInterface
     public function getFailedText(): string
     {
         return $this->content->getFailedText();
+    }
+
+    /**
+     * Get how many grey rows the page's content asks for while the island loads
+     *
+     * @return int 0 for a content that asks for none
+     */
+    public function getLoadingRows(): int
+    {
+        return $this->content instanceof LoadingRowsInterface ? $this->content->getLoadingRows() : 0;
     }
 }

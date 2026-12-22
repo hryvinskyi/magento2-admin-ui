@@ -22,7 +22,8 @@
         "jsxImportSource": "preact",
         "types": ["node"],
         "paths": {
-            "@hryvinskyi/admin-ui": ["./src/index.ts"]
+            "@hryvinskyi/admin-ui": ["./src/index.ts"],
+            "@hryvinskyi/admin-ui/testing": ["./src/testing.ts"]
         }
     },
     "include": ["src", "test"],

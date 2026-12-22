@@ -21,6 +21,7 @@ import {
     Icon,
     ICON_NAMES,
     iconOr,
+    IconsProvider,
     isIconName,
     localeTag,
     MessageStrip,
@@ -28,6 +29,7 @@ import {
     Notice,
     OriginLine,
     OriginNotice,
+    parseGlyphLibrary,
     RadioCards,
     SecretInput,
     SelectInput,
@@ -35,6 +37,7 @@ import {
     Switch,
     TextInput,
 } from '@hryvinskyi/admin-ui';
+import { createTestGlyphs } from '@hryvinskyi/admin-ui/testing';
 import { renderWithKit } from '../../test/support/kit.tsx';
 
 afterEach(cleanup);
@@ -165,6 +168,41 @@ describe('field row', () => {
         assert.equal(caption?.tagName, 'SPAN');
         const field = caption?.closest('.hui-field');
         assert.equal(field?.lastElementChild?.className, 'hui-origin-line', 'the origin line closes the field');
+    });
+});
+
+describe('field row help placement', () => {
+    /** The names of a field's parts, in the order they are drawn. */
+    function drawn(placement: 'above' | 'below' | undefined): string[] {
+        const { container } = renderWithKit(
+            <FieldRow
+                controlId="place"
+                label="Place"
+                help="help line"
+                problems={['Wrong format']}
+                origin={<OriginLine text="Inherited from Default" icon="south_east" />}
+                {...(placement === undefined ? {} : { helpPlacement: placement })}
+            >
+                <TextInput id="place" value="x" onInput={() => undefined} />
+            </FieldRow>,
+        );
+        const names = [...(container.querySelector('.hui-field')?.children ?? [])].map((part) => {
+            if (part.id === 'place-help') return 'help';
+            if (part.id === 'place-error') return 'problems';
+            if (part.classList.contains('hui-field__head')) return 'head';
+            if (part.classList.contains('hui-origin-line')) return 'origin';
+            return 'control';
+        });
+        cleanup();
+        return names;
+    }
+
+    it('draws the help line under the control when asked, and above it on a row that does not say', () => {
+        const above = ['head', 'help', 'control', 'problems', 'origin'];
+
+        assert.deepEqual(drawn('below'), ['head', 'control', 'help', 'problems', 'origin']);
+        assert.deepEqual(drawn('above'), above);
+        assert.deepEqual(drawn(undefined), above);
     });
 });
 
@@ -409,6 +447,21 @@ describe('choices and messages', () => {
         assert.equal(plain?.classList.contains('hui-notice--muted'), false);
     });
 
+    it('draws the glyph of a muted notice outlined, and of an ordinary one filled', () => {
+        const { Provider, glyphPath } = createTestGlyphs(['tune', 'info'], ['info']);
+        renderWithKit(
+            <Provider>
+                <Notice tone="info" muted>aside line</Notice>
+                <Notice tone="info">info line</Notice>
+            </Provider>,
+        );
+        const glyphOf = (text: string): string | null | undefined =>
+            screen.getByText(text).closest('.hui-notice')?.querySelector('path')?.getAttribute('d');
+
+        assert.equal(glyphOf('aside line'), glyphPath('info'));
+        assert.equal(glyphOf('info line'), glyphPath('info', true));
+    });
+
     it('shows a status in words and lines, announcing only the state word as it changes', () => {
         renderWithKit(
             <StatusPanel
@@ -468,11 +521,12 @@ describe('the kit\'s classes', () => {
         );
     });
 
-    it('draws a warning badge in the warning tone, with a dot unless a glyph takes its place', () => {
+    it('draws a warning badge in the warning tone, with a dot unless a glyph takes its place or the badge is a plain count', () => {
         renderWithKit(
             <div>
                 <Badge variant="warn">badge.unsaved</Badge>
                 <Badge variant="warn" icon="warning">badge.warnings</Badge>
+                <Badge variant="warn" dot={false}>badge.count</Badge>
             </div>,
         );
         const dotted = screen.getByText('badge.unsaved');
@@ -482,6 +536,8 @@ describe('the kit\'s classes', () => {
         const glyphed = screen.getByText('badge.warnings');
         assert.equal(glyphed.querySelector('.hui-badge__dot'), null);
         assert.ok(glyphed.querySelector('svg'));
+        const plain = screen.getByText('badge.count');
+        assert.deepEqual([classesOf(plain), plain.children.length], [['hui-badge', 'hui-badge--warn'], 0]);
     });
 
     it('draws a disclosure as a kit link button, saying whether it is open', () => {
@@ -498,70 +554,75 @@ describe('the kit\'s classes', () => {
 });
 
 describe('icons', () => {
-    const pathOf = (container: Element): string | null | undefined =>
-        container.querySelector('svg path')?.getAttribute('d');
+    const OUTLINED = 'material-symbols-outlined';
+    const library = parseGlyphLibrary({
+        [OUTLINED]: {
+            viewBox: '0 -960 960 960',
+            glyphs: {
+                tune: ['M1 1h1Z'],
+                lock: ['M2 2h1Z'],
+                remove_circle: ['M3 3h1Z'],
+                progress_activity: ['M4 4h1Z'],
+                drag_pan: ['M5 5h1Z', 'M6 6h1Z'],
+            },
+        },
+        'material-symbols-filled': { viewBox: '0 -960 960 960', glyphs: { remove_circle: ['M7 7h1Z'] } },
+    });
+    const drawn = (ui: JSX.Element): Element =>
+        render(<IconsProvider library={library}>{ui}</IconsProvider>).container;
+    const pathsOf = (container: Element): readonly (string | null)[] =>
+        [...container.querySelectorAll('svg path')].map((path) => path.getAttribute('d'));
 
-    it('knows its general-purpose glyphs and falls back for names that arrive at run time', () => {
+    it('tells a well-formed glyph name, and falls back for a run-time name that is not one', () => {
         assert.equal(isIconName('storefront'), true);
+        assert.equal(isIconName('inventory_2'), true);
         assert.equal(isIconName('toString'), false, 'no inherited property passes for a glyph');
+        assert.equal(isIconName('no such glyph'), false);
         assert.equal(iconOr('bolt', 'tune'), 'bolt');
-        assert.equal(iconOr('no_such_glyph', 'lock'), 'lock');
+        assert.equal(iconOr('No Such Glyph', 'lock'), 'lock');
         assert.equal(iconOr(undefined), FALLBACK_ICON);
-        assert.ok(ICON_NAMES.includes(FALLBACK_ICON));
+        assert.ok(ICON_NAMES.includes(FALLBACK_ICON), 'the fallback is among the glyphs the kit asks a page for');
     });
 
-    it('draws the fallback glyph for a name the set does not hold, without failing', () => {
-        const unknown = render(<Icon name="no_such_glyph" />).container;
-        const fallback = render(<Icon name={FALLBACK_ICON} />).container;
-        const other = render(<Icon name="lock" />).container;
+    it('draws the glyph the page holds for its name, every path, in the set\'s view box', () => {
+        const container = drawn(<Icon name="drag_pan" />);
 
-        assert.equal(pathOf(unknown), pathOf(fallback));
-        assert.notEqual(pathOf(unknown), pathOf(other));
+        assert.deepEqual(pathsOf(container), ['M5 5h1Z', 'M6 6h1Z']);
+        assert.equal(container.querySelector('svg')?.getAttribute('viewBox'), '0 -960 960 960');
     });
 
-    it('draws its own glyph for every name the data and code screens ask for, each one distinct', () => {
-        const names = [
-            'add', 'apartment', 'article', 'assignment_return', 'category', 'code', 'code_blocks', 'code_off',
-            'content_copy', 'dashboard_customize', 'data_object', 'database', 'delete', 'download', 'draft',
-            'filter_alt_off', 'flag', 'format_list_numbered', 'format_quote', 'home', 'hourglass_top', 'inventory',
-            'inventory_2', 'lightbulb', 'local_shipping', 'location_on', 'more_vert', 'near_me', 'play_arrow', 'quiz',
-            'remove', 'remove_circle', 'repeat', 'rule', 'search_off', 'style', 'swap_horiz', 'text_fields',
-            'travel_explore', 'upload', 'web', 'widgets',
-        ];
-        const fallback = pathOf(render(<Icon name={FALLBACK_ICON} />).container);
-        const paths = names.map((name) => {
-            assert.equal(isIconName(name), true, `the set holds ${name}`);
-            const path = pathOf(render(<Icon name={name} />).container);
-            assert.notEqual(path, fallback, `${name} draws its own glyph`);
-            return path;
-        });
-
-        assert.equal(new Set(paths).size, names.length);
+    it('draws the fallback glyph for a name the page does not hold, without failing', () => {
+        assert.deepEqual(pathsOf(drawn(<Icon name="no_such_glyph" />)), ['M1 1h1Z']);
     });
 
-    it('draws a filled circle for a filled remove_circle, the outlined ring otherwise', () => {
-        const outlined = pathOf(render(<Icon name="remove_circle" />).container);
-        const filled = pathOf(render(<Icon name="remove_circle" filled />).container);
+    it('draws an empty glyph on a page that holds no glyphs at all', () => {
+        const svg = render(<Icon name="lock" />).container.querySelector('svg');
 
-        assert.notEqual(filled, outlined);
-        assert.ok(filled !== null && filled !== undefined && filled.length < (outlined ?? '').length);
+        assert.ok(svg !== null, 'the glyph keeps its place');
+        assert.equal(svg.querySelectorAll('path').length, 0);
+    });
+
+    it('draws the filled glyph when the page holds one, the outlined glyph when it does not', () => {
+        assert.deepEqual(pathsOf(drawn(<Icon name="remove_circle" filled />)), ['M7 7h1Z']);
+        assert.deepEqual(pathsOf(drawn(<Icon name="remove_circle" />)), ['M3 3h1Z']);
+        assert.deepEqual(pathsOf(drawn(<Icon name="lock" filled />)), ['M2 2h1Z']);
     });
 
     it('marks the progress glyph to turn, at any size and beside a caller\'s class, and no other glyph', () => {
         const classesOf = (container: Element): readonly string[] =>
             [...(container.querySelector('svg')?.classList ?? [])];
 
-        assert.deepEqual(classesOf(render(<Icon name="progress_activity" />).container), [
+        assert.deepEqual(classesOf(drawn(<Icon name="progress_activity" />)), [
             'hui-icon', 'hui-icon--18', 'hui-icon--spin',
         ]);
-        assert.deepEqual(classesOf(render(<Icon name="progress_activity" size={24} class="hui-x" />).container), [
+        assert.deepEqual(classesOf(drawn(<Icon name="progress_activity" size={24} class="hui-x" />)), [
             'hui-icon', 'hui-icon--24', 'hui-icon--spin', 'hui-x',
         ]);
         for (const name of ICON_NAMES.filter((glyph) => glyph !== 'progress_activity')) {
-            const classes = classesOf(render(<Icon name={name} />).container);
+            const classes = classesOf(drawn(<Icon name={name} />));
             assert.equal(classes.includes('hui-icon--spin'), false, `${name} stands still`);
         }
-        assert.equal(classesOf(render(<Icon name="no_such_glyph" />).container).includes('hui-icon--spin'), false);
+        assert.equal(classesOf(drawn(<Icon name="no_such_glyph" />)).includes('hui-icon--spin'), false);
     });
 
     it('turns the progress glyph a busy button or a card state draws, as the caller names it', () => {
@@ -579,10 +640,10 @@ describe('icons', () => {
     });
 
     it('hides a decorative glyph from assistive technology and announces a labelled one as an image', () => {
-        const { container } = render(<Icon name="lock" />);
+        const container = drawn(<Icon name="lock" />);
         assert.equal(container.querySelector('svg')?.getAttribute('aria-hidden'), 'true');
 
-        render(<Icon name="lock" label="Locked" />);
+        drawn(<Icon name="lock" label="Locked" />);
         assert.ok(screen.getByRole('img', { name: 'Locked' }));
     });
 });

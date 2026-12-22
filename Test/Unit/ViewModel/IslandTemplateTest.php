@@ -13,8 +13,10 @@ use Hryvinskyi\AdminUi\Model\Page\ImportMapBuilder;
 use Hryvinskyi\AdminUi\Model\Page\KitPhrases;
 use Hryvinskyi\AdminUi\Model\Page\ModuleScript;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\EscaperFake;
+use Hryvinskyi\AdminUi\Test\Unit\Fake\FixedPageGlyphs;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\FixtureIsland;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\LocaleFake;
+use Hryvinskyi\AdminUi\Test\Unit\Fake\RowsIsland;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\StaticRepository;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\TagRenderer;
 use Hryvinskyi\AdminUi\ViewModel\IslandPage;
@@ -48,6 +50,26 @@ class IslandTemplateTest extends TestCase
         $expected = file_get_contents(self::CONTRACT);
         self::assertIsString($expected);
         self::assertSame($expected, $this->render($page));
+    }
+
+    /**
+     * An island that asks for grey rows has them drawn under its loading line by the page itself, hidden from
+     * assistive technology, which the line speaks to
+     *
+     * @return void
+     */
+    public function testGreyRowsAreDrawnUnderTheLoadingLine(): void
+    {
+        $page = $this->page();
+        $page->open(new RowsIsland(3));
+
+        $html = $this->render($page);
+
+        $rows = strstr($html, '<div class="hui-card hui-skeleton hui-island__rows"');
+        self::assertIsString($rows);
+        self::assertStringContainsString('data-role="test-island-rows" aria-hidden="true"', $rows);
+        self::assertSame(3, substr_count($rows, 'class="hui-skeleton__row"'));
+        self::assertLessThan(strpos($html, 'hui-island__rows'), strpos($html, 'hui-island__loading'));
     }
 
     /**
@@ -114,7 +136,7 @@ class IslandTemplateTest extends TestCase
 
     /**
      * The view model over the real map, module script and kit phrases, a renderer that prints each tag as asked and
-     * a static repository, for an admin working in English
+     * a static repository, for an admin working in English on a page that prints one glyph
      *
      * @return IslandPage
      */
@@ -127,7 +149,8 @@ class IslandTemplateTest extends TestCase
             new KitPhrases(),
             new LocaleFake('en_US'),
             $repository,
-            new JsonHexTag()
+            new JsonHexTag(),
+            new FixedPageGlyphs()
         );
     }
 

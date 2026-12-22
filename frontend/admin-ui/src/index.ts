@@ -106,7 +106,7 @@ export {
     type Page,
     type PageProviderProps,
 } from './components/page-context.tsx';
-export { PageMain, PageShell, type PageShellProps } from './components/PageShell.tsx';
+export { PageMain, PageShell, type PageShellProps, type PageTrail } from './components/PageShell.tsx';
 export { CardFrame, type CardFrameProps } from './components/CardFrame.tsx';
 export { LinkButton, type LinkButtonProps, type LinkVariant } from './components/LinkButton.tsx';
 
@@ -116,11 +116,14 @@ export {
     Icon,
     ICON_NAMES,
     iconOr,
+    IconsProvider,
     isIconName,
     type IconName,
     type IconProps,
     type IconSize,
+    type IconsProviderProps,
 } from './components/icons.tsx';
+export { parseGlyphLibrary, type GlyphLibrary, type GlyphSet } from './domain/glyph-library.ts';
 export {
     Button,
     DisclosureButton,
@@ -156,7 +159,15 @@ export {
     type SecretInputProps,
     type TextInputProps,
 } from './components/TextInput.tsx';
-export { describedBy, FieldRow, fieldIds, type FieldIds, type FieldRowProps } from './components/FieldRow.tsx';
+export {
+    describedBy,
+    FieldRow,
+    fieldIds,
+    type FieldIds,
+    type FieldRowProps,
+    type HelpPlacement,
+} from './components/FieldRow.tsx';
+export { Skeleton, type SkeletonProps } from './components/Skeleton.tsx';
 export {
     OriginLine,
     OriginNotice,

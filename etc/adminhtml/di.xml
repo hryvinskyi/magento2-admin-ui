@@ -1,0 +1,165 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- The glyphs every admin island page prints for the kit's icons: the kit's own and the general-purpose glyphs
+         admin screens draw. Icon names stay as the kit and its islands write them; the set answers a renamed one
+         through its alias. A module adds the names its screens draw with items of its own in its etc/adminhtml/di.xml,
+         and names known only at run time through a glyph names provider. -->
+    <type name="Hryvinskyi\Icons\Model\PageGlyphs">
+        <arguments>
+            <argument name="names" xsi:type="array">
+                <item name="material-symbols-outlined" xsi:type="array">
+                    <item name="account_tree" xsi:type="string">account_tree</item>
+                    <item name="add" xsi:type="string">add</item>
+                    <item name="add_link" xsi:type="string">add_link</item>
+                    <item name="ads_click" xsi:type="string">ads_click</item>
+                    <item name="apartment" xsi:type="string">apartment</item>
+                    <item name="arrow_back" xsi:type="string">arrow_back</item>
+                    <item name="arrow_downward" xsi:type="string">arrow_downward</item>
+                    <item name="arrow_forward" xsi:type="string">arrow_forward</item>
+                    <item name="arrow_upward" xsi:type="string">arrow_upward</item>
+                    <item name="article" xsi:type="string">article</item>
+                    <item name="assignment_return" xsi:type="string">assignment_return</item>
+                    <item name="badge" xsi:type="string">badge</item>
+                    <item name="block" xsi:type="string">block</item>
+                    <item name="bolt" xsi:type="string">bolt</item>
+                    <item name="call_split" xsi:type="string">call_split</item>
+                    <item name="category" xsi:type="string">category</item>
+                    <item name="check" xsi:type="string">check</item>
+                    <item name="check_circle" xsi:type="string">check_circle</item>
+                    <item name="checklist" xsi:type="string">checklist</item>
+                    <item name="chevron_left" xsi:type="string">chevron_left</item>
+                    <item name="chevron_right" xsi:type="string">chevron_right</item>
+                    <item name="close" xsi:type="string">close</item>
+                    <item name="cloud_done" xsi:type="string">cloud_done</item>
+                    <item name="code" xsi:type="string">code</item>
+                    <item name="code_blocks" xsi:type="string">code_blocks</item>
+                    <item name="code_off" xsi:type="string">code_off</item>
+                    <item name="content_copy" xsi:type="string">content_copy</item>
+                    <item name="contrast" xsi:type="string">contrast</item>
+                    <item name="dashboard_customize" xsi:type="string">dashboard_customize</item>
+                    <item name="data_object" xsi:type="string">data_object</item>
+                    <item name="database" xsi:type="string">database</item>
+                    <item name="delete" xsi:type="string">delete</item>
+                    <item name="description" xsi:type="string">description</item>
+                    <item name="desktop_windows" xsi:type="string">desktop_windows</item>
+                    <item name="devices" xsi:type="string">devices</item>
+                    <item name="difference" xsi:type="string">difference</item>
+                    <item name="done_all" xsi:type="string">done_all</item>
+                    <item name="download" xsi:type="string">download</item>
+                    <item name="draft" xsi:type="string">draft</item>
+                    <item name="drag_indicator" xsi:type="string">drag_indicator</item>
+                    <item name="edit" xsi:type="string">edit</item>
+                    <item name="edit_note" xsi:type="string">edit_note</item>
+                    <item name="error" xsi:type="string">error</item>
+                    <item name="event" xsi:type="string">event</item>
+                    <item name="expand_less" xsi:type="string">expand_less</item>
+                    <item name="expand_more" xsi:type="string">expand_more</item>
+                    <item name="fact_check" xsi:type="string">fact_check</item>
+                    <item name="filter" xsi:type="string">filter</item>
+                    <item name="filter_alt" xsi:type="string">filter_alt</item>
+                    <item name="filter_alt_off" xsi:type="string">filter_alt_off</item>
+                    <item name="flag" xsi:type="string">flag</item>
+                    <item name="folder" xsi:type="string">folder</item>
+                    <item name="format_color_reset" xsi:type="string">format_color_reset</item>
+                    <item name="format_list_numbered" xsi:type="string">format_list_numbered</item>
+                    <item name="format_quote" xsi:type="string">format_quote</item>
+                    <item name="groups" xsi:type="string">groups</item>
+                    <item name="history" xsi:type="string">history</item>
+                    <item name="home" xsi:type="string">home</item>
+                    <item name="hourglass_empty" xsi:type="string">hourglass_empty</item>
+                    <item name="hourglass_top" xsi:type="string">hourglass_top</item>
+                    <item name="image" xsi:type="string">image</item>
+                    <item name="info" xsi:type="string">info</item>
+                    <item name="inventory" xsi:type="string">inventory</item>
+                    <item name="inventory_2" xsi:type="string">inventory_2</item>
+                    <item name="label" xsi:type="string">label</item>
+                    <item name="language" xsi:type="string">language</item>
+                    <item name="layers" xsi:type="string">layers</item>
+                    <item name="leaderboard" xsi:type="string">leaderboard</item>
+                    <item name="lightbulb" xsi:type="string">lightbulb</item>
+                    <item name="link" xsi:type="string">link</item>
+                    <item name="list" xsi:type="string">list</item>
+                    <item name="local_shipping" xsi:type="string">local_shipping</item>
+                    <item name="location_on" xsi:type="string">location_on</item>
+                    <item name="lock" xsi:type="string">lock</item>
+                    <item name="menu" xsi:type="string">menu</item>
+                    <item name="menu_open" xsi:type="string">menu_open</item>
+                    <item name="more_horiz" xsi:type="string">more_horiz</item>
+                    <item name="more_vert" xsi:type="string">more_vert</item>
+                    <item name="move_down" xsi:type="string">move_down</item>
+                    <item name="near_me" xsi:type="string">near_me</item>
+                    <item name="open_in_new" xsi:type="string">open_in_new</item>
+                    <item name="palette" xsi:type="string">palette</item>
+                    <item name="pause_circle" xsi:type="string">pause_circle</item>
+                    <item name="person" xsi:type="string">person</item>
+                    <item name="phonelink_off" xsi:type="string">phonelink_off</item>
+                    <item name="pin_drop" xsi:type="string">pin_drop</item>
+                    <item name="play_arrow" xsi:type="string">play_arrow</item>
+                    <item name="priority_high" xsi:type="string">priority_high</item>
+                    <item name="progress_activity" xsi:type="string">progress_activity</item>
+                    <item name="public" xsi:type="string">public</item>
+                    <item name="publish" xsi:type="string">publish</item>
+                    <item name="query_stats" xsi:type="string">query_stats</item>
+                    <item name="quiz" xsi:type="string">quiz</item>
+                    <item name="redo" xsi:type="string">redo</item>
+                    <item name="refresh" xsi:type="string">refresh</item>
+                    <item name="remove" xsi:type="string">remove</item>
+                    <item name="remove_circle" xsi:type="string">remove_circle</item>
+                    <item name="repeat" xsi:type="string">repeat</item>
+                    <item name="rocket_launch" xsi:type="string">rocket_launch</item>
+                    <item name="rule" xsi:type="string">rule</item>
+                    <item name="save" xsi:type="string">save</item>
+                    <item name="schedule" xsi:type="string">schedule</item>
+                    <item name="search" xsi:type="string">search</item>
+                    <item name="search_off" xsi:type="string">search_off</item>
+                    <item name="shield" xsi:type="string">shield</item>
+                    <item name="shopping_bag" xsi:type="string">shopping_bag</item>
+                    <item name="short_text" xsi:type="string">short_text</item>
+                    <item name="show_chart" xsi:type="string">show_chart</item>
+                    <item name="south_east" xsi:type="string">south_east</item>
+                    <item name="storefront" xsi:type="string">storefront</item>
+                    <item name="style" xsi:type="string">style</item>
+                    <item name="subdirectory_arrow_right" xsi:type="string">subdirectory_arrow_right</item>
+                    <item name="swap_horiz" xsi:type="string">swap_horiz</item>
+                    <item name="sync" xsi:type="string">sync</item>
+                    <item name="table_rows" xsi:type="string">table_rows</item>
+                    <item name="text_fields" xsi:type="string">text_fields</item>
+                    <item name="touch_app" xsi:type="string">touch_app</item>
+                    <item name="translate" xsi:type="string">translate</item>
+                    <item name="travel_explore" xsi:type="string">travel_explore</item>
+                    <item name="tune" xsi:type="string">tune</item>
+                    <item name="upload" xsi:type="string">upload</item>
+                    <item name="view_column" xsi:type="string">view_column</item>
+                    <item name="view_list" xsi:type="string">view_list</item>
+                    <item name="view_timeline" xsi:type="string">view_timeline</item>
+                    <item name="visibility" xsi:type="string">visibility</item>
+                    <item name="visibility_off" xsi:type="string">visibility_off</item>
+                    <item name="warning" xsi:type="string">warning</item>
+                    <item name="web" xsi:type="string">web</item>
+                    <item name="widgets" xsi:type="string">widgets</item>
+                    <item name="wifi_off" xsi:type="string">wifi_off</item>
+                </item>
+                <item name="material-symbols-filled" xsi:type="array">
+                    <item name="auto_awesome" xsi:type="string">auto_awesome</item>
+                    <item name="block" xsi:type="string">block</item>
+                    <item name="check_circle" xsi:type="string">check_circle</item>
+                    <item name="error" xsi:type="string">error</item>
+                    <item name="info" xsi:type="string">info</item>
+                    <item name="pause_circle" xsi:type="string">pause_circle</item>
+                    <item name="remove_circle" xsi:type="string">remove_circle</item>
+                    <item name="visibility" xsi:type="string">visibility</item>
+                    <item name="visibility_off" xsi:type="string">visibility_off</item>
+                    <item name="warning" xsi:type="string">warning</item>
+                    <item name="wifi_off" xsi:type="string">wifi_off</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+</config>

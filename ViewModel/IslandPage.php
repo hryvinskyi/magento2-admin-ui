@@ -13,7 +13,9 @@ use Hryvinskyi\AdminUi\Api\Exception\InvalidIslandException;
 use Hryvinskyi\AdminUi\Api\Page\IslandInterface;
 use Hryvinskyi\AdminUi\Api\Page\IslandPageInterface;
 use Hryvinskyi\AdminUi\Api\Page\KitPhrasesInterface;
+use Hryvinskyi\AdminUi\Api\Page\LoadingRowsInterface;
 use Hryvinskyi\AdminUi\Api\Page\ModuleScriptInterface;
+use Hryvinskyi\Icons\Api\PageGlyphsInterface;
 use Magento\Framework\Locale\ResolverInterface;
 use Magento\Framework\Serialize\SerializerInterface;
 use Magento\Framework\View\Asset\Repository;
@@ -24,7 +26,8 @@ use Magento\Framework\View\Element\Block\ArgumentInterface;
  *
  * One shared instance serves a request: the page's controller opens it with the island, and the island handle's
  * layout hands the same instance to the template. Opening reads every part of the island once and checks it, so a
- * fault fails the request before anything is rendered; the page keeps only what it prints. The document is written
+ * fault fails the request before anything is rendered; the page keeps only what it prints. The document also carries
+ * the glyphs the admin area's pages declare, which the kit's icons draw. The document is written
  * with `<` and `>` escaped, so no value can end the script element it is printed in.
  *
  * @phpstan-import-type JsonObject from IslandInterface
@@ -41,6 +44,7 @@ class IslandPage implements IslandPageInterface, ArgumentInterface
      *     config: string,
      *     scripts: string,
      *     loading: string,
+     *     rows: int,
      *     failed: string
      * }|null
      */
@@ -52,13 +56,15 @@ class IslandPage implements IslandPageInterface, ArgumentInterface
      * @param ResolverInterface $localeResolver The admin user's interface locale in the admin area
      * @param Repository $assetRepository Resolves a stylesheet's file id for the request's area, theme and locale
      * @param SerializerInterface $json Writes JSON with `<` and `>` escaped
+     * @param PageGlyphsInterface $pageGlyphs The glyphs the kit's icons draw on the page
      */
     public function __construct(
         private readonly ModuleScriptInterface $moduleScript,
         private readonly KitPhrasesInterface $kitPhrases,
         private readonly ResolverInterface $localeResolver,
         private readonly Repository $assetRepository,
-        private readonly SerializerInterface $json
+        private readonly SerializerInterface $json,
+        private readonly PageGlyphsInterface $pageGlyphs
     ) {
     }
 
@@ -109,6 +115,7 @@ class IslandPage implements IslandPageInterface, ArgumentInterface
             'config' => $config,
             'scripts' => $scripts,
             'loading' => $island->getLoadingText(),
+            'rows' => $island instanceof LoadingRowsInterface ? $island->getLoadingRows() : 0,
             'failed' => $island->getFailedText(),
         ];
     }
@@ -177,6 +184,17 @@ class IslandPage implements IslandPageInterface, ArgumentInterface
     public function getLoadingText(): string
     {
         return $this->opened()['loading'];
+    }
+
+    /**
+     * Get how many grey rows are drawn under that line while the island loads
+     *
+     * @return int 0 for none
+     * @throws \LogicException When the page was not opened
+     */
+    public function getLoadingRows(): int
+    {
+        return $this->opened()['rows'];
     }
 
     /**
@@ -251,22 +269,29 @@ class IslandPage implements IslandPageInterface, ArgumentInterface
     }
 
     /**
-     * Write the island's document: the kit's locale and phrases, and the island's configuration as the page's part
+     * Write the island's document: the kit's locale, phrases and glyphs, and the island's configuration
+     *
+     * The island's configuration is the document's `page` part.
      *
      * @param string $name The island's name, for the message
      * @param JsonObject $config The island's configuration
      * @return string
      * @throws InvalidIslandException When the configuration holds something other than JSON data, or cannot be
      *     written as JSON
+     * @throws \Hryvinskyi\Icons\Api\Exception\UnknownIconSetException When a glyph is declared for a set no module
+     *     pooled
+     * @throws \Hryvinskyi\Icons\Api\Exception\InvalidGlyphDataException When a set's glyph data cannot be read
      */
     private function document(string $name, array $config): string
     {
         $this->assertJsonData($name, $config, 'page');
         $phrases = $this->kitPhrases->getPhrases();
+        $glyphs = $this->pageGlyphs->getGlyphs();
         $document = [
             'kit' => [
                 'locale' => $this->localeResolver->getLocale(),
                 'phrases' => $phrases === [] ? (object) [] : $phrases,
+                'icons' => $glyphs === [] ? (object) [] : $glyphs,
             ],
             'page' => $config === [] ? (object) [] : $config,
         ];
@@ -338,6 +363,7 @@ class IslandPage implements IslandPageInterface, ArgumentInterface
      *     config: string,
      *     scripts: string,
      *     loading: string,
+     *     rows: int,
      *     failed: string
      * }
      * @throws \LogicException When the page was not opened

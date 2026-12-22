@@ -178,8 +178,10 @@
     --hui-shadow-popover: 0 8px 24px rgba(0, 0, 0, .28);
 }
 
+/* The typeface's own line height, which the kit's heights are counted from, in place of the admin theme's. */
 .hui {
     font-family: var(--hui-font);
+    line-height: normal;
     color: var(--hui-ink);
 }
 
@@ -470,6 +472,7 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
+    line-height: normal;
     color: var(--hui-ink);
 }
 
@@ -529,6 +532,7 @@
     margin: 0;
     font-size: 13px;
     font-weight: 700;
+    line-height: normal;
     letter-spacing: .02em;
     color: var(--hui-ink-soft);
 }
@@ -1697,6 +1701,18 @@
 }
 
 /*
+ * The grey rows a page draws under its loading line until its island starts, in the look of the kit's own skeleton.
+ * They are printed before anything is known of what they stand for, so their widths are the stylesheet's.
+ */
+.hui-island__rows .hui-skeleton__bar {
+    width: 62%;
+}
+
+.hui-island__rows .hui-skeleton__row:nth-child(even) .hui-skeleton__bar {
+    width: 48%;
+}
+
+/*
  * The admin's page header on a kit page. A page whose island draws its own heading removes the platform's page
  * title; the header's left column then renders nothing, and its actions column (search, notifications, the user
  * menu), a grid column floated left, would sit at the left edge. Floated right, the actions keep the place they have
@@ -1918,7 +1934,7 @@
     z-index: 5;
     display: flex;
     flex-direction: column;
-    width: 210px;
+    width: 220px;
     padding: 5px 0;
     background: var(--hui-surface);
     border: 1px solid var(--hui-line-mid);
@@ -1953,7 +1969,7 @@
 
 .hui-menu__item[data-tone='danger'],
 .hui-menu__item[data-tone='danger']:is(:hover, :focus, :active) {
-    color: var(--hui-error-ink);
+    color: var(--hui-error);
 }
 
 /*
@@ -2081,9 +2097,11 @@
 /*
  * The frame every page of a module draws (`hui-page`): the header (`__header`) with the module's glyph tile
  * (`__tile`), the module's name above the page's (`__module`, `__title` in `__heading`) and the page's actions
- * (`__actions`), then the module navigation, then the main column (`__main`). The frame is a size container named
+ * (`__actions`), then the module navigation, then a bar when the page gives one (`__bar`), then the main column
+ * (`__main`). The frame is a size container named
  * `hui-page`: it is narrow at 900 px or less of its own width, whatever the window, and a page's own narrow rules ask
- * `@container hui-page (max-width: 900px)`.
+ * `@container hui-page (max-width: 900px)`. The line around the frame is a shadow, so it takes no width from what
+ * stands inside.
  */
 .hui-page {
     container: hui-page / inline-size;
@@ -2092,8 +2110,8 @@
     min-height: 600px;
     overflow: hidden;
     background: var(--hui-canvas);
-    border: 1px solid var(--hui-line);
     border-radius: var(--hui-radius-card);
+    box-shadow: 0 0 0 1px var(--hui-line);
 }
 
 .hui-page__header {
@@ -2136,6 +2154,21 @@
     color: var(--hui-muted);
 }
 
+.hui-page__module--trail {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.hui-page__module--trail a:is(:link, :visited, :hover, :focus, :active) {
+    color: var(--hui-link);
+    text-decoration: none;
+}
+
+.hui-page__module--trail a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
+
 .hui-page__title {
     margin: 0;
     font-size: 24px;
@@ -2148,6 +2181,18 @@
     padding: 0 22px;
     background: var(--hui-surface);
     border-top: 1px solid var(--hui-line-faint);
+}
+
+/* A row of the page's own under the navigation, as wide as the page: its controls wrap when they run out of room. */
+.hui-page__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 10px 30px;
+    font-size: 13px;
+    background: var(--hui-surface);
+    border-bottom: 1px solid var(--hui-line);
 }
 
 .hui-page__main {
@@ -2339,6 +2384,54 @@
 }
 
 /* ------------------------------------------------------------------------------------------------------------
+ * Skeleton
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/*
+ * What a card shows while its content loads (`hui-skeleton`, drawn on a card): a title bar (`__title`, `__head`), rows
+ * of a small square and a bar (`__row`, `__box`, `__bar`) and a block (`__block`). Each bar's width and the block's
+ * height are set by the component.
+ */
+.hui-skeleton__title {
+    padding: 20px;
+}
+
+.hui-skeleton__head {
+    display: block;
+    height: 14px;
+    background: var(--hui-line);
+    border-radius: 7px;
+}
+
+.hui-skeleton__row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 20px;
+    border-top: 1px solid var(--hui-line-faint);
+}
+
+.hui-skeleton__box {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: var(--hui-line-faint);
+    border-radius: 4px;
+}
+
+.hui-skeleton__bar {
+    display: block;
+    height: 12px;
+    background: var(--hui-line-faint);
+    border-radius: 6px;
+}
+
+.hui-skeleton__block {
+    border-top: 1px solid var(--hui-line-faint);
+    background: var(--hui-subtle);
+}
+
+/* ------------------------------------------------------------------------------------------------------------
  * Pager
  * ------------------------------------------------------------------------------------------------------------ */
 
@@ -2418,6 +2511,10 @@
     width: min(100%, var(--hui-drawer-width));
     background: var(--hui-surface);
     box-shadow: var(--hui-shadow-drawer);
+}
+
+/* The panel takes the focus when the drawer opens and is no control itself: only what is in it shows the ring. */
+.hui .hui-drawer__panel:focus-visible {
     outline: none;
 }
 

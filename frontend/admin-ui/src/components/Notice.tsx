@@ -12,7 +12,7 @@
  *   what just happened ("The copy is switched off.") may also be dismissed, by a close button at its end that says so
  *   in the kit's words (`kit.strip.dismiss`);
  * - a notice sits among the fields (a warning, an informational note); a muted notice is an informational aside on
- *   a grey ground (why the controls below cannot be changed). A notice may carry one action too ("Override here").
+ *   a grey ground, its glyph outlined (why the controls below cannot be changed). A notice may carry one action too ("Override here").
  *
  * An action is a button when it is done on this screen (`onClick`) and a real link when it goes to another one
  * (`href`), in the same tertiary look; a link ends in an arrow.
@@ -121,7 +121,7 @@ export function Notice({ tone, role, icon, muted = false, action, children }: No
             data-tone={tone}
             role={roleAttribute(role ?? TONE_ROLE[tone])}
         >
-            <Icon name={icon ?? TONE_ICON[tone]} size={20} filled={icon === undefined} class="hui-notice__icon" />
+            <Icon name={icon ?? TONE_ICON[tone]} size={20} filled={icon === undefined && !muted} class="hui-notice__icon" />
             <div class="hui-notice__text">{children}</div>
             {action === undefined ? null : (
                 <div class="hui-notice__action">

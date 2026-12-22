@@ -12,6 +12,7 @@ namespace Hryvinskyi\AdminUi\Test\Integration\Page;
 use Hryvinskyi\AdminUi\Api\Page\IslandPageInterface;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\DictionaryRenderer;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\FixtureIsland;
+use Hryvinskyi\Icons\Api\IconSetPoolInterface;
 use Magento\Backend\Model\Auth;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\Response\Http as HttpResponse;
@@ -31,8 +32,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * A fixture island opened on the shared island page and rendered through a real admin page with the island handle:
  * the kit's stylesheet is linked before the colour picker's and the island's, the root carries `hui`, the document
- * holds the admin's locale and the kit's phrases translated, and the import map lists the kit's modules first, then
- * the entry module
+ * holds the admin's locale, the kit's phrases translated and the admin area's declared glyphs from the icon sets
+ * (a renamed one under the name the kit uses), and the import map lists the kit's modules first, then the entry
+ * module
  */
 #[AppArea('adminhtml'), AppIsolation(true), DbIsolation(true)]
 class IslandLayoutTest extends TestCase
@@ -126,6 +128,19 @@ class IslandLayoutTest extends TestCase
         self::assertSame('Так', $document['kit']['phrases']['kit.switch.yes'] ?? null);
         self::assertSame('Залишити секрет', $document['kit']['phrases']['kit.secret.keep'] ?? null);
         self::assertSame((new FixtureIsland())->getConfig(), $document['page'] ?? null);
+        $sets = $objectManager->get(IconSetPoolInterface::class);
+        self::assertInstanceOf(IconSetPoolInterface::class, $sets);
+        $outlined = $sets->get('material-symbols-outlined');
+        $icons = $document['kit']['icons'] ?? null;
+        self::assertIsArray($icons);
+        $printed = $icons['material-symbols-outlined'] ?? null;
+        self::assertIsArray($printed);
+        $glyphs = $printed['glyphs'] ?? null;
+        self::assertIsArray($glyphs);
+        self::assertSame(
+            ['viewBox' => '0 -960 960 960', 'paths' => $outlined->getPaths('keyboard_arrow_down')],
+            ['viewBox' => $printed['viewBox'] ?? null, 'paths' => $glyphs['expand_more'] ?? null]
+        );
 
         $maps = $this->elements($xpath, '//script[@type="importmap"]');
         self::assertCount(1, $maps);

@@ -20,7 +20,11 @@ import { phraseLog, renderWithKit, testKit } from '../../test/support/kit.tsx';
 afterEach(cleanup);
 
 describe('MenuButton', () => {
-    function RowMenu({ chosen }: { readonly chosen: string[] }): JSX.Element {
+    function RowMenu({ chosen, elsewhere }: {
+        readonly chosen: string[];
+        /** Runs when the button outside the menu is pressed. */
+        readonly elsewhere?: (() => void) | undefined;
+    }): JSX.Element {
         const [open, setOpen] = useState(false);
         return (
             <div>
@@ -35,7 +39,7 @@ describe('MenuButton', () => {
                         { key: 'delete', label: 'Delete', icon: 'delete', tone: 'danger', onSelect: () => chosen.push('delete') },
                     ]}
                 />
-                <button type="button">Elsewhere</button>
+                <button type="button" onClick={elsewhere}>Elsewhere</button>
             </div>
         );
     }
@@ -95,6 +99,39 @@ describe('MenuButton', () => {
 
         fireEvent.pointerDown(screen.getByRole('button', { name: 'Elsewhere' }));
         assert.equal(screen.queryByRole('menu'), null);
+        fireEvent.click(screen.getByRole('button', { name: 'Elsewhere' }));
+    });
+
+    it('spends the press that closes it: what lies under that press runs with the next one only', () => {
+        const ran: string[] = [];
+        renderWithKit(<RowMenu chosen={[]} elsewhere={() => ran.push('elsewhere')} />);
+        const outside = screen.getByRole('button', { name: 'Elsewhere' });
+        fireEvent.click(screen.getByRole('button', { name: 'More for Product' }));
+
+        fireEvent.pointerDown(outside);
+        const focused = fireEvent.mouseDown(outside);
+        fireEvent.pointerUp(outside);
+        fireEvent.click(outside);
+
+        assert.equal(focused, false, 'the press moves no focus either');
+        assert.deepEqual(ran, []);
+
+        fireEvent.pointerDown(outside);
+        fireEvent.click(outside);
+        assert.deepEqual(ran, ['elsewhere']);
+    });
+
+    it('lets a key act after a press that closed it and never became a click', () => {
+        const ran: string[] = [];
+        renderWithKit(<RowMenu chosen={[]} elsewhere={() => ran.push('elsewhere')} />);
+        const outside = screen.getByRole('button', { name: 'Elsewhere' });
+        fireEvent.click(screen.getByRole('button', { name: 'More for Product' }));
+
+        fireEvent.pointerDown(outside);
+        fireEvent.keyDown(outside, { key: 'Enter' });
+        fireEvent.click(outside);
+
+        assert.deepEqual(ran, ['elsewhere']);
     });
 
     it('closes before the chosen action runs, and runs only that one', () => {
@@ -238,6 +275,35 @@ describe('MessageStrip that can be dismissed', () => {
 
         assert.equal(screen.queryByText('Product was duplicated.'), null);
         assert.ok(screen.getByText('Gone'));
+    });
+});
+
+describe('MessageStrip with an action that can be dismissed', () => {
+    it('draws the action before the close button, and both do their own work', () => {
+        let again = 0;
+        let closed = 0;
+        renderWithKit(
+            <MessageStrip
+                tone="error"
+                action={{ label: 'Try again', onClick: () => void again++ }}
+                onDismiss={() => void closed++}
+            >
+                The draft could not be saved.
+            </MessageStrip>,
+        );
+        const buttons = screen.queryAllByRole('button');
+        const [retry, dismiss] = buttons;
+
+        assert.ok(retry instanceof HTMLButtonElement);
+        assert.ok(dismiss instanceof HTMLButtonElement);
+        assert.deepEqual(buttons.map((button) => button.getAttribute('aria-label') ?? button.textContent), [
+            'Try again',
+            'kit.strip.dismiss',
+        ]);
+        fireEvent.click(retry);
+        assert.deepEqual([again, closed], [1, 0]);
+        fireEvent.click(dismiss);
+        assert.deepEqual([again, closed], [1, 1]);
     });
 });
 

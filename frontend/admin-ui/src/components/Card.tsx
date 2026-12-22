@@ -59,7 +59,7 @@ export function Panel({ title, icon, live = false, children }: PanelProps): JSX.
     return (
         <div class="hui-panel">
             <div class="hui-panel__head">
-                {icon === undefined ? null : <Icon name={icon} size={20} class="hui-panel__icon" />}
+                {icon === undefined ? null : <Icon name={icon} size={18} class="hui-panel__icon" />}
                 <h3 class="hui-panel__title">{title}</h3>
             </div>
             <div class="hui-panel__body" role={live ? 'status' : undefined}>{children}</div>

@@ -32,10 +32,11 @@ export { createLatestRequest, settle, type LatestRequest, type Outcome, type Out
 export { createPageClient, READ_DEADLINE_MS, type PageClientOptions } from './adapters/page-client.ts';
 export { createPageTranslator } from './island/page-translator.ts';
 export { MissingPageError, PageProvider, usePage, worded, type Page, type PageProviderProps, } from './components/page-context.tsx';
-export { PageMain, PageShell, type PageShellProps } from './components/PageShell.tsx';
+export { PageMain, PageShell, type PageShellProps, type PageTrail } from './components/PageShell.tsx';
 export { CardFrame, type CardFrameProps } from './components/CardFrame.tsx';
 export { LinkButton, type LinkButtonProps, type LinkVariant } from './components/LinkButton.tsx';
-export { FALLBACK_ICON, Icon, ICON_NAMES, iconOr, isIconName, type IconName, type IconProps, type IconSize, } from './components/icons.tsx';
+export { FALLBACK_ICON, Icon, ICON_NAMES, iconOr, IconsProvider, isIconName, type IconName, type IconProps, type IconSize, type IconsProviderProps, } from './components/icons.tsx';
+export { parseGlyphLibrary, type GlyphLibrary, type GlyphSet } from './domain/glyph-library.ts';
 export { Button, DisclosureButton, ExternalLink, type ButtonProps, type ButtonVariant, type DisclosureButtonProps, type ExternalLinkProps, } from './components/Button.tsx';
 export { Card, Columns, Panel, type CardProps, type ColumnsProps, type PanelProps } from './components/Card.tsx';
 export { PaneHead, type PaneHeadProps } from './components/PaneHead.tsx';
@@ -46,7 +47,8 @@ export { Switch, type SwitchProps, type SwitchWords } from './components/Switch.
 export { MenuButton, type MenuAction, type MenuButtonProps } from './components/MenuButton.tsx';
 export { SelectInput, type SelectInputProps, type SelectOption } from './components/SelectInput.tsx';
 export { SecretInput, TextInput, type ControlWidth, type SecretInputProps, type TextInputProps, } from './components/TextInput.tsx';
-export { describedBy, FieldRow, fieldIds, type FieldIds, type FieldRowProps } from './components/FieldRow.tsx';
+export { describedBy, FieldRow, fieldIds, type FieldIds, type FieldRowProps, type HelpPlacement, } from './components/FieldRow.tsx';
+export { Skeleton, type SkeletonProps } from './components/Skeleton.tsx';
 export { OriginLine, OriginNotice, type OriginAction, type OriginLineProps, type OriginNoticeProps, } from './components/OriginLine.tsx';
 export { StatusPanel, type PanelState, type StatusLine, type StatusPanelProps, } from './components/StatusPanel.tsx';
 export { TextArea, countId, type TextAreaProps } from './components/TextArea.tsx';

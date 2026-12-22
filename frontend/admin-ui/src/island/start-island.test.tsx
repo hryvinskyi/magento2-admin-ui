@@ -13,8 +13,8 @@ import { afterEach, describe, it } from 'node:test';
 import { act } from '@testing-library/preact';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { startIsland, Switch, useKit, type IslandMount, type Logger } from '@hryvinskyi/admin-ui';
-import { ISLAND, placeIslandPage, withMember } from '../../test/support/island-page.ts';
+import { Icon, startIsland, Switch, useKit, type IslandMount, type Logger } from '@hryvinskyi/admin-ui';
+import { ISLAND, placeIslandPage, printedDocument, withMember } from '../../test/support/island-page.ts';
 
 afterEach(() => {
     document.body.replaceChildren();
@@ -36,7 +36,7 @@ function recordingLogger(): RecordingLogger {
 
 const messages = (logger: RecordingLogger): readonly string[] => logger.errors.map((entry) => entry.message);
 
-/** What the island draws: the page's title, the locale the kit holds, and a kit switch. */
+/** What the island draws: the page's title, the locale the kit holds, a kit switch and an icon. */
 function Probe({ title }: { readonly title: string }): JSX.Element {
     const kit = useKit();
     const [on, setOn] = useState(true);
@@ -45,6 +45,7 @@ function Probe({ title }: { readonly title: string }): JSX.Element {
             <h2>{title}</h2>
             <p data-testid="locale">{kit.locale}</p>
             <Switch checked={on} onChange={setOn} label="probe" />
+            <Icon name="tune" />
         </section>
     );
 }
@@ -65,6 +66,14 @@ function recordingMount(): Mounted {
     };
 }
 
+/** The path of `tune` as the printed document holds it. */
+function printedTune(): unknown {
+    const icons: unknown = Reflect.get(Reflect.get(Object(printedDocument()), 'kit') ?? {}, 'icons');
+    const glyphs: unknown = Reflect.get(Reflect.get(Object(icons), 'material-symbols-outlined') ?? {}, 'glyphs');
+    const paths: unknown = Reflect.get(Object(glyphs), 'tune');
+    return Array.isArray(paths) ? paths[0] : undefined;
+}
+
 const loadingLine = (root: HTMLElement): Element | null => root.querySelector(`[data-role="${ISLAND}-loading"]`);
 const FAILED = 'The test page could not be loaded. Reload the page to try again.';
 
@@ -80,6 +89,11 @@ describe('starting an island', () => {
         assert.equal(root.querySelector('h2')?.textContent, 'Probe');
         assert.equal(root.querySelector('[data-testid="locale"]')?.textContent, 'en_US');
         assert.equal(root.querySelector('[role="switch"]')?.textContent, 'Yes', 'the kit words its switch from the document');
+        assert.deepEqual(
+            [...root.querySelectorAll('svg.hui-icon path')].map((path) => path.getAttribute('d')),
+            [printedTune()],
+            'the icon draws the glyph the document printed',
+        );
         assert.equal(loadingLine(root), null, 'the loading line is gone');
         assert.equal(root.querySelector('script'), null, 'so is the document');
         assert.deepEqual(logger.errors, []);
@@ -159,10 +173,14 @@ describe('an island that cannot start', () => {
 
     it('shows the failure text when the document is not JSON', () => {
         const root = placeIslandPage(document, () => '{not json');
+        const rows = document.createElement('div');
+        rows.dataset['role'] = `${ISLAND}-rows`;
+        loadingLine(root)?.after(rows);
         const logger = recordingLogger();
         startIsland({ name: ISLAND, mount: recordingMount().mount, logger });
 
         assert.equal(loadingLine(root)?.textContent, FAILED);
+        assert.equal(root.querySelectorAll(`[data-role="${ISLAND}-rows"]`).length, 0, 'nothing goes on looking as if it loads');
         assert.deepEqual(messages(logger), ['The test-island island document could not be read']);
         assert.ok(logger.errors[0]?.detail instanceof SyntaxError);
     });

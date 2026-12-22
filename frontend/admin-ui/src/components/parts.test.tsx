@@ -11,14 +11,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { cleanup, fireEvent, screen } from '@testing-library/preact';
-import { render, type JSX } from 'preact';
+import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import {
     CardState,
     ColourInput,
     FilterChip,
     FilterChips,
-    Icon,
     ModuleNav,
     Pager,
     ProgressBar,
@@ -31,7 +30,7 @@ import {
     TextArea,
     type StoreView,
 } from '@hryvinskyi/admin-ui';
-import { phraseLog, renderWithKit, testKit } from '../../test/support/kit.tsx';
+import { glyphPath, phraseLog, renderWithKit, testKit } from '../../test/support/kit.tsx';
 
 afterEach(cleanup);
 
@@ -61,9 +60,10 @@ describe('TextArea', () => {
 
     it('turns to the warning tone near the limit and marks the text invalid past it, keeping every character', () => {
         renderWithKit(<Message start="Hello" max={10} />);
-        const area = screen.getByRole('textbox', { name: 'Message' });
+        const area = screen.queryByRole('textbox', { name: 'Message' });
         const count = (): Element | null => document.getElementById('message-count');
 
+        assert.ok(area instanceof HTMLTextAreaElement);
         fireEvent.input(area, { target: { value: 'Hello wor' } });
         assert.equal(count()?.getAttribute('data-state'), 'near');
         assert.equal(area.getAttribute('aria-invalid'), 'false');
@@ -72,7 +72,7 @@ describe('TextArea', () => {
         assert.equal(count()?.getAttribute('data-state'), 'over');
         assert.equal(area.getAttribute('aria-invalid'), 'true');
         assert.equal(area.getAttribute('maxlength'), null);
-        assert.equal((area as HTMLTextAreaElement).value, 'Hello world, again');
+        assert.equal(area.value, 'Hello world, again');
     });
 
     it('keeps the caller\'s description beside the count', () => {
@@ -151,11 +151,7 @@ describe('SegmentedControl', () => {
                 options={[{ value: 'page', label: 'One page', icon: 'web' }, { value: 'catalog', label: 'Whole catalog', icon: 'inventory' }, { value: 'plain', label: 'Plain' }]}
             />,
         );
-        const glyph = (name: string): string | null => {
-            const host = document.createElement('div');
-            render(<Icon name={name} />, host);
-            return host.querySelector('path')?.getAttribute('d') ?? null;
-        };
+        const glyph = (name: string): string | null => glyphPath(name);
 
         const page = screen.getByRole('button', { name: 'One page' });
         const drawn = page.firstElementChild;

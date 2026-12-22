@@ -11,7 +11,7 @@
  *   what just happened ("The copy is switched off.") may also be dismissed, by a close button at its end that says so
  *   in the kit's words (`kit.strip.dismiss`);
  * - a notice sits among the fields (a warning, an informational note); a muted notice is an informational aside on
- *   a grey ground (why the controls below cannot be changed). A notice may carry one action too ("Override here").
+ *   a grey ground, its glyph outlined (why the controls below cannot be changed). A notice may carry one action too ("Override here").
  *
  * An action is a button when it is done on this screen (`onClick`) and a real link when it goes to another one
  * (`href`), in the same tertiary look; a link ends in an arrow.

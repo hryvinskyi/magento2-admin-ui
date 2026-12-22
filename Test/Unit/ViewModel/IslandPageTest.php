@@ -15,6 +15,7 @@ use Hryvinskyi\AdminUi\Model\Page\ImportMapBuilder;
 use Hryvinskyi\AdminUi\Model\Page\KitPhrases;
 use Hryvinskyi\AdminUi\Model\Page\ModuleScript;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\CountingIsland;
+use Hryvinskyi\AdminUi\Test\Unit\Fake\FixedPageGlyphs;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\FixtureIsland;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\LocaleFake;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\StaticRepository;
@@ -26,8 +27,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The island page: opening reads and checks every part of the island, refuses each fault with its reason before
- * anything is rendered, puts the kit's modules first in the map and writes the document with the admin's locale and
- * the kit's phrases; it holds one island, and nothing can be printed before it is opened
+ * anything is rendered, puts the kit's modules first in the map and writes the document with the admin's locale, the
+ * kit's phrases and the page's glyphs; it holds one island, and nothing can be printed before it is opened
  */
 class IslandPageTest extends TestCase
 {
@@ -55,8 +56,8 @@ class IslandPageTest extends TestCase
     }
 
     /**
-     * The opened page keeps the name, the root's classes after the kit's, the stylesheet addresses, the document and
-     * the two lines
+     * The opened page keeps the name, the root's classes after the kit's, the stylesheet addresses, the document with
+     * the page's glyphs, and the two lines
      *
      * @return void
      */
@@ -75,7 +76,11 @@ class IslandPageTest extends TestCase
         );
         self::assertSame(
             [
-                'kit' => ['locale' => 'uk_UA', 'phrases' => (new KitPhrases())->getPhrases()],
+                'kit' => [
+                    'locale' => 'uk_UA',
+                    'phrases' => (new KitPhrases())->getPhrases(),
+                    'icons' => FixedPageGlyphs::CONTRACT,
+                ],
                 'page' => (new FixtureIsland())->getConfig(),
             ],
             json_decode($page->getConfigJson(), true, 512, JSON_THROW_ON_ERROR)
@@ -153,19 +158,19 @@ class IslandPageTest extends TestCase
     }
 
     /**
-     * An island without its own root class, modules or stylesheets, whose configuration is empty, still prints the
-     * kit's root class, the kit's map and the page's part as an empty object
+     * An island without its own root class, modules or stylesheets, whose configuration is empty, on a page without
+     * glyphs, still prints the kit's root class, the kit's map, and the glyphs and the page's part as empty objects
      *
      * @return void
      */
     public function testBareIsland(): void
     {
-        $page = $this->page();
+        $page = $this->page(glyphs: []);
         $page->open(new FixtureIsland(rootClass: '', imports: [], styles: [], config: []));
 
         self::assertSame('hui', $page->getRootClass());
         self::assertSame([], $page->getStylesheets());
-        self::assertStringEndsWith(',"page":{}}', $page->getConfigJson());
+        self::assertStringEndsWith(',"icons":{}},"page":{}}', $page->getConfigJson());
         $map = json_decode((string) $this->renderer->asked[0]['content'], true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($map);
         self::assertIsArray($map['imports'] ?? null);
@@ -402,9 +407,10 @@ class IslandPageTest extends TestCase
      * The page over the real map, module script and kit phrases, a recording renderer and a static repository
      *
      * @param string $locale The admin user's locale
+     * @param array<string, array{viewBox: string, glyphs: array<string, non-empty-list<string>>}> $glyphs
      * @return IslandPage
      */
-    private function page(string $locale = 'en_US'): IslandPage
+    private function page(string $locale = 'en_US', array $glyphs = FixedPageGlyphs::CONTRACT): IslandPage
     {
         return new IslandPage(
             new ModuleScript(
@@ -415,7 +421,8 @@ class IslandPageTest extends TestCase
             new KitPhrases(),
             new LocaleFake($locale),
             $this->repository,
-            new JsonHexTag()
+            new JsonHexTag(),
+            new FixedPageGlyphs($glyphs)
         );
     }
 }

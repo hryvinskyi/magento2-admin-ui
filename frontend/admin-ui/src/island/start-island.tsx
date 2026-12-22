@@ -10,20 +10,22 @@
  * The server prints, for an island named `NAME`, a root `[data-role="NAME"]` holding a loading line
  * (`[data-role="NAME-loading"]`) and the island's document as JSON
  * (`<script type="application/json" data-role="NAME-config">`), and puts the translated failure text on the root
- * (`data-failed-text`). The document is `{"kit": {"locale": …, "phrases": {…}}, "page": <any JSON>}`.
+ * (`data-failed-text`). The document is `{"kit": {"locale": …, "phrases": {…}, "icons": {…}}, "page": <any JSON>}`.
  *
  * - Every root of the name mounts once, however often starting is asked for.
  * - Starting works whether the document is still loading or long finished.
- * - The kit's part is read strictly and becomes the kit's translator; the page's part reaches `mount` as it came,
- *   for the page's own parser.
- * - What `mount(root, page)` returns is rendered into the root inside the `KitProvider`, in place of the loading
- *   line and the document.
+ * - The kit's part is read strictly and becomes the kit's translator and the glyphs its icons draw; the page's part
+ *   reaches `mount` as it came, for the page's own parser.
+ * - What `mount(root, page)` returns is rendered into the root inside the `KitProvider` and the `IconsProvider`, in
+ *   place of the loading line and the document.
  * - A document that cannot be read, or a `mount` (or a first render) that throws, shows the root's failure text in
- *   place of the loading line; the details, with the first wrong path, go to the logger. Nothing half-read reaches
+ *   place of the loading line and takes away the grey rows the page may have printed under it
+ *   (`[data-role="NAME-rows"]`); the details, with the first wrong path, go to the logger. Nothing half-read reaches
  *   the screen.
  * - A kit phrase the document lacks shows as its key and is logged once.
  */
 import { render, type ComponentChildren } from 'preact';
+import { IconsProvider } from '../components/icons.tsx';
 import { KitProvider, type Kit } from '../components/kit-context.tsx';
 import { parseIslandDocument, type IslandDocument } from '../domain/island-document.ts';
 import { isContractError } from '../domain/readers.ts';
@@ -55,12 +57,14 @@ interface Roles {
     readonly root: string;
     readonly document: string;
     readonly loading: string;
+    readonly rows: string;
 }
 
 const rolesOf = (name: string): Roles => ({
     root: `[data-role="${name}"]`,
     document: `script[type="application/json"][data-role="${name}-config"]`,
     loading: `[data-role="${name}-loading"]`,
+    rows: `[data-role="${name}-rows"]`,
 });
 
 const CONSOLE: Logger = {
@@ -81,6 +85,7 @@ function readDocument(root: HTMLElement, roles: Roles): IslandDocument {
 
 function showFailure(root: HTMLElement, roles: Roles): void {
     const text = root.getAttribute(FAILED_TEXT_ATTRIBUTE);
+    root.querySelector(roles.rows)?.remove();
     if (text !== null && text.trim() !== '') {
         (root.querySelector(roles.loading) ?? root).textContent = text;
     }
@@ -111,7 +116,12 @@ function startRoot(root: HTMLElement, options: IslandOptions, roles: Roles, logg
         const content = options.mount(root, island.page);
         // Rendering adds to what the root holds; the loading line and the document, already read, must go.
         root.replaceChildren();
-        render(<KitProvider kit={kitOf(island, options.name, logger)}>{content}</KitProvider>, root);
+        render(
+            <KitProvider kit={kitOf(island, options.name, logger)}>
+                <IconsProvider library={island.kit.icons}>{content}</IconsProvider>
+            </KitProvider>,
+            root,
+        );
     } catch (error) {
         logger.error(`The ${options.name} island could not start`, error);
         showFailure(root, roles);

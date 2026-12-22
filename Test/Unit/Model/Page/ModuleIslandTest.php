@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\AdminUi\Test\Unit\Model\Page;
 
+use Hryvinskyi\AdminUi\Api\Page\PageContentInterface;
 use Hryvinskyi\AdminUi\Model\Page\AdminRoutes;
 use Hryvinskyi\AdminUi\Model\Page\ModuleIsland;
 use Hryvinskyi\AdminUi\Model\Page\ModuleNavigation;
@@ -18,6 +19,7 @@ use Hryvinskyi\AdminUi\Test\Unit\Fake\FixedPageContent;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\FixedPagePhrases;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\FixedStoreViews;
 use Hryvinskyi\AdminUi\Test\Unit\Fake\QueryKeyedUrl;
+use Hryvinskyi\AdminUi\Test\Unit\Fake\RowsPageContent;
 use Magento\Framework\Data\Form\FormKey;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -92,6 +94,17 @@ class ModuleIslandTest extends TestCase
         self::assertSame('The reports could not be loaded.', $island->getFailedText());
     }
 
+    /**
+     * The rows drawn while the page loads are the content's to ask for; a content that asks for none draws none
+     *
+     * @return void
+     */
+    public function testThePageDrawsTheGreyRowsItsContentAsksFor(): void
+    {
+        self::assertSame(0, $this->island([], [], [])->getLoadingRows());
+        self::assertSame(2, $this->island([], [], [], null, [], new RowsPageContent(2))->getLoadingRows());
+    }
+
     public function testThePageLinksTheStylesheetsItIsGivenInTheirOrder(): void
     {
         $island = $this->island([], [], [], null, [
@@ -110,6 +123,7 @@ class ModuleIslandTest extends TestCase
      * @param array<string, int|list<int>> $data
      * @param array<string, string>|null $permissions The resource behind each permission; two by default
      * @param array<string, string> $styles The page's own stylesheets
+     * @param PageContentInterface|null $content A content of the test's own in place of the one made from the rest
      * @return ModuleIsland
      */
     private function island(
@@ -117,7 +131,8 @@ class ModuleIslandTest extends TestCase
         array $urls,
         array $data,
         ?array $permissions = null,
-        array $styles = []
+        array $styles = [],
+        ?PageContentInterface $content = null
     ): ModuleIsland {
         $role = new AllowedResources(['Vendor_Module::view', 'Vendor_Module::edit']);
         $routes = new AdminRoutes($role, new QueryKeyedUrl(), self::RESOURCES);
@@ -126,7 +141,7 @@ class ModuleIslandTest extends TestCase
 
         return new ModuleIsland(
             new FixedPagePhrases($phrases),
-            new FixedPageContent(
+            $content ?? new FixedPageContent(
                 $urls,
                 ['vendor/reports/index', 'vendor/export/index'],
                 $data,

@@ -6,7 +6,8 @@
 
 /**
  * The kit as a test provides it: a translator over the kit's phrases that records every key it is asked for and
- * every key it lacks, and a render that wraps the tree in the `KitProvider`.
+ * every key it lacks, the glyphs a page would print for the kit's icons (made by the kit's test entry), and a render
+ * that wraps the tree in the `KitProvider` and the glyphs' provider.
  *
  * The phrases are the kit's shared list (`Test/_contract/kit-phrases.json`, `{"keys": [...]}`), each its own key as
  * text, so a test that finds something by its words finds it by the key.
@@ -14,7 +15,8 @@
 import { readFileSync } from 'node:fs';
 import { render, type RenderResult } from '@testing-library/preact';
 import type { ComponentChildren, JSX } from 'preact';
-import { createTranslator, KitProvider, type Kit } from '@hryvinskyi/admin-ui';
+import { createTranslator, ICON_NAMES, KitProvider, type Kit } from '@hryvinskyi/admin-ui';
+import { createTestGlyphs } from '@hryvinskyi/admin-ui/testing';
 
 const KIT_PHRASES = new URL('../../../../Test/_contract/kit-phrases.json', import.meta.url);
 
@@ -68,9 +70,19 @@ export function testKit(log: PhraseLog = phraseLog(), texts: Readonly<Record<str
     };
 }
 
-/** Renders `ui` inside a `KitProvider` holding `kit`. */
+/** The glyphs the kit's tests draw besides the kit's own: the outlined ones, then those also printed filled. */
+const DRAWN_BY_TESTS = ['web', 'inventory', 'check_circle', 'remove_circle'];
+const FILLED_BY_TESTS = ['check_circle', 'remove_circle', 'error', 'info', 'warning'];
+
+/** A page's glyphs for the kit's own names and the tests' names, each a path of its own, the filled ones too. */
+const glyphs = createTestGlyphs([...ICON_NAMES, ...DRAWN_BY_TESTS], FILLED_BY_TESTS);
+
+/** The path `Icon` draws for a name among the test glyphs, to tell which glyph an element holds. */
+export const { glyphPath } = glyphs;
+
+/** Renders `ui` inside a `KitProvider` holding `kit` and the provider of the test glyphs. */
 export function renderWithKit(ui: JSX.Element, kit: Kit = testKit()): RenderResult {
     const Wrapper = ({ children }: { readonly children?: ComponentChildren }): JSX.Element =>
-        <KitProvider kit={kit}>{children}</KitProvider>;
+        <KitProvider kit={kit}><glyphs.Provider>{children}</glyphs.Provider></KitProvider>;
     return render(ui, { wrapper: Wrapper });
 }
