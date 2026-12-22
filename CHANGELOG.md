@@ -5,10 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-22
 
 ### Added
 - Every phrase in the dictionaries of all 26 locales. The new rows are machine-translated.
+- `Badge` takes `dot={false}`: a badge that counts something is drawn without the dot of a state.
+- `Api\Page\LoadingRowsInterface`: an island, or the content of a module's page, that shows a list asks for grey rows,
+  and the page draws them under its loading line with the first paint. Optional; a page that does not ask is printed
+  as before.
+- `Icon` accepts a `fallback` name. When the page lacks the requested glyph, the icon tries that name before
+  the kit's default `tune`. If none is available, the icon keeps its space and draws nothing.
+- `IconsProvider` and `parseGlyphLibrary`, for an island's tests to give its icons glyphs.
+- `@hryvinskyi/admin-ui/testing`, the kit's test entry: `createTestGlyphs(names, filledNames?)` returns the glyph
+  library an island's tests give its icons, a `Provider` that hands it to them, and a strict `glyphPath(name)` that
+  fails the test for a name that was not listed. It is a source the tests load and the type declarations describe
+  (`types/testing.d.ts`); no browser file contains it.
+- `PageShell` takes `title` (the heading in place of the document's page name), `trail` (a link one step up after the
+  module's name, "Module › Label") and `bar` (a row under the navigation). `FieldRow` takes `helpPlacement`
+  (`'above'`, the default, or `'below'`: under the control). A page that passes none of them is drawn as before.
+- `Skeleton`: the placeholder of a card while its content loads, with bars of given widths, an optional title bar and an
+  optional block, announced as a busy region in the page's words.
 
 ### Changed
 - Icons draw the glyphs the page prints instead of drawings bundled in the kit, which loses about 30 KB. Every admin
@@ -30,24 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1.2 in headings. A tab row, a page head and the title of a card or a panel stand a pixel or two higher.
 - The icon of a `Panel` is drawn at 18 pixels, as a panel head written in markup already draws it.
 - The line around a `PageShell` page is drawn outside its box, so the page has its whole width for what it holds.
-
-### Added
-- `Badge` takes `dot={false}`: a badge that counts something is drawn without the dot of a state.
-- `Api\Page\LoadingRowsInterface`: an island, or the content of a module's page, that shows a list asks for grey rows,
-  and the page draws them under its loading line with the first paint. Optional; a page that does not ask is printed
-  as before.
-- `Icon` accepts a `fallback` name. When the page lacks the requested glyph, the icon tries that name before
-  the kit's default `tune`. If none is available, the icon keeps its space and draws nothing.
-- `IconsProvider` and `parseGlyphLibrary`, for an island's tests to give its icons glyphs.
-- `@hryvinskyi/admin-ui/testing`, the kit's test entry: `createTestGlyphs(names, filledNames?)` returns the glyph
-  library an island's tests give its icons, a `Provider` that hands it to them, and a strict `glyphPath(name)` that
-  fails the test for a name that was not listed. It is a source the tests load and the type declarations describe
-  (`types/testing.d.ts`); no browser file contains it.
-- `PageShell` takes `title` (the heading in place of the document's page name), `trail` (a link one step up after the
-  module's name, "Module › Label") and `bar` (a row under the navigation). `FieldRow` takes `helpPlacement`
-  (`'above'`, the default, or `'below'`: under the control). A page that passes none of them is drawn as before.
-- `Skeleton`: the placeholder of a card while its content loads, with bars of given widths, an optional title bar and an
-  optional block, announced as a busy region in the page's words.
 
 ### Fixed
 - A `Drawer` opened from the keyboard no longer draws the focus ring around its whole panel, which takes the focus
