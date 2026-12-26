@@ -171,6 +171,9 @@
     --hui-drawer-width-narrow: 420px;
     --hui-drawer-layer: 900;
     --hui-scrim: rgba(44, 44, 44, .32);
+    --hui-dialog-width: 980px;
+    --hui-dialog-width-alert: 480px;
+    --hui-shadow-dialog: 0 18px 48px rgba(0, 0, 0, .28);
     --hui-shadow-drawer: -12px 0 32px rgba(0, 0, 0, .16);
     --hui-shadow-foot: 0 -4px 12px rgba(0, 0, 0, .05);
     --hui-shadow-segment: 0 1px 2px rgba(0, 0, 0, .16);
@@ -303,6 +306,12 @@
     cursor: default;
 }
 
+/* An idle button looks disabled and keeps its place in the focus order. */
+.hui-button--idle {
+    opacity: .5;
+    pointer-events: none;
+}
+
 /* A busy button keeps its place in the focus order; it only shows that it is working. */
 .hui-button[aria-busy='true'] {
     cursor: progress;
@@ -329,6 +338,23 @@
 .hui-button--primary:hover:not(:disabled) {
     background: var(--hui-accent-hover);
     border-color: var(--hui-accent-hover-line);
+}
+
+.hui-button--danger {
+    padding: 8px 20px;
+    border-color: var(--hui-error);
+}
+
+.hui-button--danger,
+.hui-button--danger:hover:not(:disabled),
+.hui-button--danger:focus,
+.hui-button--danger:active {
+    background: var(--hui-error);
+    border-color: var(--hui-error);
+}
+
+.hui-button--danger:hover:not(:disabled) {
+    filter: brightness(.92);
 }
 
 .hui-button--secondary {
@@ -2619,6 +2645,174 @@
 .hui-button--link.hui-drawer__destructive,
 .hui-button--link.hui-drawer__destructive:is(:hover, :focus, :active) {
     color: var(--hui-error-ink);
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Dialog
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/*
+ * A panel in the middle of the page (`hui-dialog`, fixed over the whole viewport, over a scrim like the drawer's):
+ * `--hui-dialog-width` wide (980 px), as high as its content up to the viewport. Its head (a glyph's tile, the title —
+ * `--code` in monospace —, a line under it, Close), its bar and its foot stay; the body scrolls and has no padding of
+ * its own, so what it shows runs to the edges. `hui-dialog--alert` asks before something that cannot be taken back:
+ * 480 px wide, no head, its title in the body, its actions at the right end. Focus, Escape and the scrim's click need
+ * the kit's script.
+ */
+.hui-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: var(--hui-drawer-layer);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 64px 24px 24px;
+    box-sizing: border-box;
+}
+
+.hui-dialog__scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--hui-scrim);
+}
+
+.hui-dialog__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, var(--hui-dialog-width));
+    max-height: 100%;
+    overflow: hidden;
+    background: var(--hui-surface);
+    border-radius: var(--hui-radius-card);
+    box-shadow: var(--hui-shadow-dialog);
+}
+
+.hui-dialog__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 14px 14px 24px;
+    border-bottom: 1px solid var(--hui-line);
+}
+
+.hui-dialog__tile {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-top: 2px;
+    background: var(--hui-accent-bg);
+    border-radius: 8px;
+    color: var(--hui-accent-ink);
+}
+
+.hui-dialog__heading {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.hui-dialog__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--hui-ink);
+    overflow-wrap: anywhere;
+}
+
+.hui-dialog__title.hui-dialog__title--code {
+    font-family: var(--hui-mono);
+    font-size: 17px;
+}
+
+.hui-dialog__subtitle {
+    font-size: 12.5px;
+    color: var(--hui-muted);
+}
+
+.hui-dialog__close {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--hui-radius-box);
+    cursor: pointer;
+}
+
+.hui-dialog__close,
+.hui-dialog__close:is(:hover, :focus, :active) {
+    background: none;
+    color: var(--hui-ink-soft);
+}
+
+.hui-dialog__close:hover {
+    background: var(--hui-canvas);
+}
+
+.hui-dialog__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--hui-line-faint);
+}
+
+.hui-dialog__body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.hui-dialog__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--hui-line);
+}
+
+.hui-dialog--alert {
+    align-items: center;
+    padding: 24px;
+}
+
+.hui-dialog--alert .hui-dialog__panel {
+    width: min(100%, var(--hui-dialog-width-alert));
+}
+
+.hui-dialog--alert .hui-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px 24px 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--hui-ink-soft);
+    text-wrap: pretty;
+}
+
+.hui-dialog--alert .hui-dialog__body p {
+    margin: 0;
+}
+
+.hui-dialog--alert .hui-dialog__foot {
+    justify-content: flex-end;
+    padding-bottom: 18px;
+    border-top-color: var(--hui-line-faint);
 }
 
 /* ------------------------------------------------------------------------------------------------------------

@@ -19,7 +19,8 @@ use Hryvinskyi\AdminUi\Api\Exception\InvalidIslandException;
  * before it returns the page result. The page then prints the island's stylesheets after the kit's, the root
  * `<div data-role="<name>" class="hui <root class>">` holding the loading line and the island's document
  * `{"kit": {"locale": <the admin user's locale>, "phrases": {<the kit's phrases>}, "icons": {<the admin area's declared
- * glyphs, by set and name>}}, "page": <the island's config>}`, and after the root the import map (the kit's modules first, then the island's) and the entry module.
+ * glyphs, by set and name>}}, "page": <the island's config>}`, and after the root the import map (the kit's modules
+ * first, then the island's) and the entry module.
  *
  * Everything that can be wrong with the island fails when the page is opened, so the request fails rather than a block
  * the layout would leave out of the page. One page holds one island.

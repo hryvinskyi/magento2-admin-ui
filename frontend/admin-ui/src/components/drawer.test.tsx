@@ -143,6 +143,26 @@ describe('Drawer', () => {
         assert.equal(document.activeElement, close, 'in the middle, Tab is left to the browser');
     });
 
+    it('keeps the focus when the button that had it is gone, so that Escape goes on closing the drawer', async () => {
+        const closes: string[] = [];
+        function Answered(): JSX.Element {
+            const [isAnswered, setAnswered] = useState(false);
+            return (
+                <Drawer title="Record" onClose={() => void closes.push('close')}>
+                    {isAnswered ? 'Accepted' : <Button onClick={() => setAnswered(true)}>Accept</Button>}
+                </Drawer>
+            );
+        }
+        renderWithKit(<Answered />);
+        const accept = screen.getByRole('button', { name: 'Accept' });
+        accept.focus();
+        fireEvent.click(accept);
+        await settle();
+
+        fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+        assert.deepEqual(closes, ['close']);
+    });
+
     it('hands focus back to the row\'s button when the row was drawn anew while the drawer was open', async () => {
         renderWithKit(<RecordsPage />);
         const before = screen.getByRole('button', { name: 'Record r-1' });

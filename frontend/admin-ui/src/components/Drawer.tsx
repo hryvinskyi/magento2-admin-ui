@@ -18,10 +18,11 @@
  * anew), else the element that had focus when the drawer opened, if it is still on the page.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useId, useRef } from 'preact/hooks';
+import { useId } from 'preact/hooks';
 import { Icon } from './icons.tsx';
 import { useKit } from './kit-context.tsx';
 import type { MessageButtonAction } from './Notice.tsx';
+import { useModal } from './use-modal.ts';
 
 export interface DrawerProps {
     /** Names the dialog; translated. */
@@ -43,55 +44,6 @@ export interface DrawerProps {
     readonly children: ComponentChildren;
 }
 
-/** What can take focus inside the panel, in document order. */
-const FOCUSABLE = [
-    'a[href]',
-    'button:not([disabled])',
-    'input:not([disabled]):not([type="hidden"])',
-    'select:not([disabled])',
-    'textarea:not([disabled])',
-    'summary',
-    '[tabindex]:not([tabindex="-1"])',
-].join(', ');
-
-/** Keeps Tab and Shift+Tab within the panel, wrapping at either end. */
-function keepFocusInside(event: KeyboardEvent, panel: HTMLElement): void {
-    const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)];
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = panel.ownerDocument.activeElement;
-    if (first === undefined || last === undefined) {
-        event.preventDefault();
-        panel.focus();
-        return;
-    }
-    const wrapTo = event.shiftKey
-        ? (active === first || active === panel ? last : null)
-        : (active === last ? first : null);
-    if (wrapTo !== null) {
-        event.preventDefault();
-        wrapTo.focus();
-    }
-}
-
-/** What each key does inside the open drawer. */
-const KEYS: ReadonlyMap<string, (event: KeyboardEvent, panel: HTMLElement, close: () => void) => void> = new Map([
-    ['Escape', (event: KeyboardEvent, _panel: HTMLElement, close: () => void): void => {
-        event.preventDefault();
-        close();
-    }],
-    ['Tab', (event: KeyboardEvent, panel: HTMLElement): void => keepFocusInside(event, panel)],
-]);
-
-/** The element focus returns to: the one with the id when it is on the page, else the opener if it still is. */
-function returnTarget(document: Document, id: string | undefined, opener: HTMLElement | null): HTMLElement | null {
-    const named = id === undefined ? null : document.getElementById(id);
-    if (named !== null) {
-        return named;
-    }
-    return opener !== null && opener.isConnected ? opener : null;
-}
-
 export function Drawer({
     title,
     eyebrow,
@@ -105,36 +57,7 @@ export function Drawer({
 }: DrawerProps): JSX.Element {
     const { t } = useKit().translator;
     const titleId = useId();
-    const panel = useRef<HTMLDivElement>(null);
-    // Read when the drawer closes, so the latest ones count rather than those of the first drawing.
-    const latest = useRef({ onClose, returnFocusId });
-    latest.current = { onClose, returnFocusId };
-    const close = (): void => latest.current.onClose();
-
-    useEffect(() => {
-        const element = panel.current;
-        if (element === null) {
-            return undefined;
-        }
-        const document = element.ownerDocument;
-        const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        const overflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        element.focus();
-        return (): void => {
-            document.body.style.overflow = overflow;
-            // After the drawing that closed the drawer is complete: a row drawn anew in it is on the page by then.
-            queueMicrotask(() => returnTarget(document, latest.current.returnFocusId, opener)?.focus());
-        };
-    }, []);
-
-    const onKeyDown = (event: KeyboardEvent): void => {
-        const element = panel.current;
-        const handle = KEYS.get(event.key);
-        if (element !== null && handle !== undefined) {
-            handle(event, element, close);
-        }
-    };
+    const { panel, onKeyDown, close } = useModal({ onClose, returnFocusId });
 
     const footer = actions === undefined && destructive === undefined ? null : (
         <div class="hui-drawer__foot">

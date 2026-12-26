@@ -415,6 +415,22 @@ describe('choices and messages', () => {
         assert.equal(document.activeElement, button);
     });
 
+    it('keeps the keyboard on a button that its own press leaves with nothing to do', () => {
+        function Save(): JSX.Element {
+            const [saves, setSaves] = useState(0);
+            return <Button idle={saves > 0} onClick={() => setSaves(saves + 1)}>{`Saved ${saves}`}</Button>;
+        }
+        renderWithKit(<Save />);
+        const button = screen.getByRole('button', { name: 'Saved 0' });
+        button.focus();
+        fireEvent.click(button);
+        fireEvent.click(button);
+
+        assert.equal(button.textContent, 'Saved 1');
+        assert.equal(button.getAttribute('aria-disabled'), 'true');
+        assert.equal(document.activeElement, button);
+    });
+
     it('carries the tone in a glyph and a role, and offers its action', () => {
         let followed = 0;
         renderWithKit(

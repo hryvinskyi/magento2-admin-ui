@@ -7,6 +7,7 @@
  * The kit's buttons and links, drawn by its button classes:
  *
  * - `primary`: the one forward action of the page (the accent colour).
+ * - `danger`: the action of an alert that cannot be taken back (the error colour).
  * - `secondary`: an ordinary action (white, bordered).
  * - `tertiary`: an action inside a message or a card (smaller, white, bordered).
  * - `quiet`: a light action in the page header (white, light border).
@@ -15,10 +16,12 @@
  *   radius.
  *
  * A busy button does nothing when pressed and says so to assistive technology (`aria-busy`, `aria-disabled`), but
- * stays focusable, so focus is not lost while the work runs; its label is the caller's ("Saving…").
+ * stays focusable, so focus is not lost while the work runs; its label is the caller's ("Saving…"). An idle button is
+ * dimmed like a disabled one and does nothing either, but stays focusable too: a button that its own press turns off,
+ * such as Save once everything is saved, would otherwise drop the keyboard at the top of the page.
  */
 import type { ComponentChildren, JSX } from 'preact';
-export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'quiet' | 'link' | 'control';
+export type ButtonVariant = 'primary' | 'danger' | 'secondary' | 'tertiary' | 'quiet' | 'link' | 'control';
 export interface ButtonProps {
     readonly variant?: ButtonVariant | undefined;
     /** A glyph before the text. */
@@ -29,6 +32,8 @@ export interface ButtonProps {
     readonly disabled?: boolean | undefined;
     /** In progress: does nothing when pressed, marked busy, still focusable. */
     readonly busy?: boolean | undefined;
+    /** Nothing to do for now: dimmed, does nothing when pressed, still focusable. */
+    readonly idle?: boolean | undefined;
     /** The accessible name when the button shows only a glyph. */
     readonly label?: string | undefined;
     /** For a button that shows or hides a region. */
@@ -37,7 +42,7 @@ export interface ButtonProps {
     readonly id?: string | undefined;
     readonly children?: ComponentChildren | undefined;
 }
-export declare function Button({ variant, icon, iconEnd, onClick, disabled, busy, label, expanded, controls, id, children, }: ButtonProps): JSX.Element;
+export declare function Button({ variant, icon, iconEnd, onClick, disabled, busy, idle, label, expanded, controls, id, children, }: ButtonProps): JSX.Element;
 export interface ExternalLinkProps {
     readonly href: string;
     readonly variant?: 'secondary' | 'quiet' | undefined;

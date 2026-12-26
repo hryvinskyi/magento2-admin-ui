@@ -204,6 +204,7 @@ export {
     type TableSelection,
 } from './components/DataTable.tsx';
 export { Pager, type PagerProps } from './components/Pager.tsx';
+export { Dialog, type DialogProps } from './components/Dialog.tsx';
 export { Drawer, type DrawerProps } from './components/Drawer.tsx';
 export {
     CardState,

@@ -2,7 +2,7 @@
 
 One look for Magento admin screens. The module ships a single stylesheet of small components (buttons, cards,
 notices, fields, controls, badges, a status panel, code blocks, lists, facts and disclosures, and the parts of list
-and report pages: tabs, filter chips, data tables, a pager, a drawer, charts, a store-view bar, a code editor) and the
+and report pages: tabs, filter chips, data tables, a pager, a drawer, a dialog, charts, a store-view bar, a code editor) and the
 typeface they are drawn in. A
 module that wants the look composes these classes in its own markup. A page that does not ask for the kit never loads
 it.
@@ -159,8 +159,9 @@ does not take the box radius.
 ```
 
 A link drawn as a button adds `hui-button--anchor`, so it keeps the variant's text colour against the admin theme's
-link colours. A busy button sets `aria-busy="true"` and stays in the focus order; `disabled` dims it. The script's
-`Button` draws the control button as `variant="control"` (`hui-button--secondary hui-button--control`).
+link colours. A busy button sets `aria-busy="true"` and stays in the focus order; `disabled` dims it. An idle one (`idle`, `hui-button--idle`) is dimmed and stays in the focus order, for a button that its own press turns off. The script's
+`Button` draws the control button as `variant="control"` (`hui-button--secondary hui-button--control`), and the button of a step that cannot be taken back as
+`variant="danger"` (`hui-button--primary hui-button--danger`).
 
 ### Card and panel
 
@@ -684,6 +685,33 @@ the error colour. The behaviour needs the script (`Drawer`): Escape, a click on 
 to the element named by `returnFocusId` — `rowOpenerId(tableId, rowKey)` for a table row, found again even when the row
 was drawn anew — or else to the element that had focus when the drawer opened.
 
+### Dialog
+
+```html
+<div class="hui-dialog hui-dialog--alert">
+    <div class="hui-dialog__scrim" aria-hidden="true"></div>
+    <div role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text"
+         class="hui-dialog__panel" tabindex="-1">
+        <div id="ask-text" class="hui-dialog__body">
+            <h2 id="ask-title" class="hui-dialog__title">Delete the record?</h2>
+            <p>The orders it names stay as they are.</p>
+        </div>
+        <div class="hui-dialog__foot">
+            <button type="button" class="hui-button hui-button--quiet">Cancel</button>
+            <button type="button" class="hui-button hui-button--primary hui-button--danger">Delete</button>
+        </div>
+    </div>
+</div>
+```
+
+A panel in the middle of the page over the drawer's scrim, for the two things a drawer is wrong for. An alert
+(`hui-dialog--alert`, the script's `alert`) asks before something that cannot be taken back: 480 px wide, its actions
+at the right end from the gentlest to the last, which is the `danger` button. Any other dialog shows something wider
+than a drawer (`--hui-dialog-width`, 980 px): a head with a glyph's tile (`icon`), the title, a line under it
+(`subtitle`) and Close, a row that stays in place (`bar`), a body that scrolls and has no padding of its own, and a
+foot. The behaviour is the drawer's (`Dialog`): Escape, the scrim and Close call one `onClose`, focus stays inside
+while it is open and goes back when it closes.
+
 ### Skeleton
 
 ```html
@@ -970,7 +998,8 @@ the editor's `--hui-code-key`, `--hui-code-string`, `--hui-code-field`, `--hui-c
 `--hui-code-punctuation`, `--hui-code-gutter`, `--hui-code-mark`, `--hui-code-mark-ink`, `--hui-code-caret`,
 `--hui-code-selection`),
 shapes (`--hui-radius-*`, `--hui-shadow-*`), the chart series (`--hui-series-1` … `--hui-series-4`), the drawer
-(`--hui-drawer-width`, `--hui-drawer-width-narrow`, `--hui-drawer-layer`, `--hui-scrim`), the colour swatch's ring
+(`--hui-drawer-width`, `--hui-drawer-width-narrow`, `--hui-drawer-layer`, `--hui-scrim`), the dialog
+(`--hui-dialog-width`, `--hui-dialog-width-alert`, `--hui-shadow-dialog`), the colour swatch's ring
 (`--hui-swatch-ring`), the code editor's list (`--hui-shadow-popover`) and the font stacks (`--hui-font`, `--hui-mono`). The stylesheet's token block lists them all.
 
 ## The browser kit

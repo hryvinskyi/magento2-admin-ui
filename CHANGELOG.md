@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - Unreleased
+
+### Added
+- `Dialog` (`hui-dialog`): a modal panel in the middle of the page, to ask before something that cannot be taken back
+  (`alert`) or to show something wider than a drawer. It keeps focus, closes and hands focus back the way the drawer
+  does.
+- `Button` takes the variant `danger`, for the action of an alert that cannot be taken back.
+- `Button` takes `idle`: dimmed and without effect like a disabled button, but focusable, for one that its own press turns
+  off.
+
+### Fixed
+- `Drawer` and `Dialog` keep the keyboard inside when the control that has it goes away, such as a button that is replaced
+  by its result.
+
 ## [1.6.0] - 2026-12-22
 
 ### Added

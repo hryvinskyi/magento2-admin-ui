@@ -58,6 +58,7 @@ export { TabPanel, tabIds, Tabs, type TabIds, type TabItem, type TabPanelProps, 
 export { ModuleNav, type ModuleNavProps, type NavItem } from './components/ModuleNav.tsx';
 export { DataTable, rowOpenerId, type DataTableProps, type RowFlag, type TableColumn, type TableGroup, type TableItem, type TableItemData, type TableSelection, } from './components/DataTable.tsx';
 export { Pager, type PagerProps } from './components/Pager.tsx';
+export { Dialog, type DialogProps } from './components/Dialog.tsx';
 export { Drawer, type DrawerProps } from './components/Drawer.tsx';
 export { CardState, type CardStateAction, type CardStateButtonAction, type CardStateKind, type CardStateLinkAction, type CardStateProps, } from './components/CardState.tsx';
 export { StatePill, type PillTone, type StatePillProps } from './components/StatePill.tsx';
