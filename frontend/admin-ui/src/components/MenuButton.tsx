@@ -18,7 +18,8 @@
  * The page holds whether the menu is open, so it can mark the row while it is. Opening moves focus to the first
  * action that can be taken; the arrow keys move between those actions (wrapping), Home and End to the first and the
  * last. Escape closes the menu and gives focus back to the button; Tab, a press outside the menu and choosing an
- * action close it too. A press outside does nothing but close it: what lies under the pointer takes the next press.
+ * action close it too. A key the menu uses goes no further, so Escape closes the menu and not the window around it.
+ * A press outside does nothing but close it: what lies under the pointer takes the next press.
  * Choosing an action closes the menu and gives focus back to the button before the action runs.
  *
  * The open list stands outside the flow of the page, fixed to the window, so a card or a panel that cuts what
@@ -28,10 +29,11 @@
  * all read the one tree.
  */
 import type { JSX } from 'preact';
-import { useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { tabAfterKey } from '../domain/arrow-choice.ts';
 import { placeUnder } from '../domain/popover-place.ts';
 import { Icon } from './icons.tsx';
+import { useElementId } from './kit-context.tsx';
 import { spendPress } from './spent-press.ts';
 
 /** One action of the menu. */
@@ -63,10 +65,19 @@ export interface MenuButtonProps {
 
 type Close = (giveFocusBack: boolean) => void;
 
-/** What the keys other than the arrows do inside the open menu: Escape closes it and gives focus back, Tab moves on. */
+/** Ends a key the menu has used: a window or a list around the menu would act on it a second time. */
+const spend = (event: KeyboardEvent): void => {
+    event.preventDefault();
+    event.stopPropagation();
+};
+
+/**
+ * What the keys other than the arrows do inside the open menu: Escape closes it and gives focus back. Tab closes it
+ * too, and still goes on to whatever is around the menu, which may have a say in where the focus moves.
+ */
 const MENU_KEYS: ReadonlyMap<string, (event: KeyboardEvent, close: Close) => void> = new Map([
     ['Escape', (event: KeyboardEvent, close: Close): void => {
-        event.preventDefault();
+        spend(event);
         close(true);
     }],
     ['Tab', (_event: KeyboardEvent, close: Close): void => close(false)],
@@ -107,7 +118,7 @@ export function MenuButton({
     icon = 'more_vert',
     id,
 }: MenuButtonProps): JSX.Element {
-    const own = useId();
+    const own = useElementId();
     const menuId = `${own}-menu`;
     const root = useRef<HTMLSpanElement>(null);
     const button = useRef<HTMLButtonElement>(null);
@@ -169,7 +180,7 @@ export function MenuButton({
         const current = items.findIndex((item) => item === item.ownerDocument.activeElement);
         const next = tabAfterKey(keys, String(Math.max(current, 0)), event.key);
         if (next !== null) {
-            event.preventDefault();
+            spend(event);
             items[Number(next)]?.focus();
             return;
         }

@@ -72,10 +72,25 @@ export {
     type JsonClientOptions,
     type JsonRequestOptions,
 } from './adapters/json-client.ts';
+export {
+    createUploadClient,
+    type UploadClient,
+    type UploadClientOptions,
+    type UploadOptions,
+    type UploadProgress,
+    type UploadRequest,
+} from './adapters/upload-client.ts';
 
 /* Starting an island. */
 export { startIsland, type IslandMount, type IslandOptions, type Logger } from './island/start-island.tsx';
-export { KitProvider, MissingKitError, useKit, type Kit, type KitProviderProps } from './components/kit-context.tsx';
+export {
+    KitProvider,
+    MissingKitError,
+    useElementId,
+    useKit,
+    type Kit,
+    type KitProviderProps,
+} from './components/kit-context.tsx';
 
 /* A module page: its document, its links, its requests, its wording and its frame. */
 export {
@@ -106,7 +121,7 @@ export {
     type Page,
     type PageProviderProps,
 } from './components/page-context.tsx';
-export { PageMain, PageShell, type PageShellProps, type PageTrail } from './components/PageShell.tsx';
+export { PageMain, PageShell, type PageShellProps, type PageTitleAction, type PageTrail } from './components/PageShell.tsx';
 export { CardFrame, type CardFrameProps } from './components/CardFrame.tsx';
 export { LinkButton, type LinkButtonProps, type LinkVariant } from './components/LinkButton.tsx';
 
@@ -149,6 +164,17 @@ export {
 } from './components/Notice.tsx';
 export { Badge, type BadgeProps, type BadgeVariant } from './components/Badge.tsx';
 export { RadioCards, type RadioCardsProps, type RadioOption } from './components/RadioCards.tsx';
+export { PictureChoice, type PictureChoiceProps, type PictureOption } from './components/PictureChoice.tsx';
+export { PositionGrid, type PositionGridProps } from './components/PositionGrid.tsx';
+export {
+    ScreenNumbers,
+    ScreenValues,
+    type ScreenCell,
+    type ScreenGroupProps,
+    type ScreenNumbersProps,
+    type ScreenValuesProps,
+} from './components/ScreenValues.tsx';
+export { FocusPoint, type FocusPointProps } from './components/FocusPoint.tsx';
 export { Switch, type SwitchProps, type SwitchWords } from './components/Switch.tsx';
 export { MenuButton, type MenuAction, type MenuButtonProps } from './components/MenuButton.tsx';
 export { SelectInput, type SelectInputProps, type SelectOption } from './components/SelectInput.tsx';
@@ -206,6 +232,7 @@ export {
 export { Pager, type PagerProps } from './components/Pager.tsx';
 export { Dialog, type DialogProps } from './components/Dialog.tsx';
 export { Drawer, type DrawerProps } from './components/Drawer.tsx';
+export { useModal, type ModalOptions, type ModalPanel } from './components/use-modal.ts';
 export {
     CardState,
     type CardStateAction,
@@ -239,6 +266,10 @@ export {
 
 /* What the components compute, as pure functions. */
 export { choiceAfterKey, tabAfterKey } from './domain/arrow-choice.ts';
+export { positionAfterKey, POSITIONS, type Position } from './domain/position.ts';
+export { pointAfterKey, pointAt, type PictureBox, type PicturePoint } from './domain/focus-point.ts';
+export { numberOf, withinLimits, type NumberLimits } from './domain/number-limits.ts';
+export { SCREENS, type ByScreen, type Screen } from './domain/screen-values.ts';
 export { pageRange, type PageRange } from './domain/pager.ts';
 export { parseHexColour, type HexColour } from './domain/hex-colour.ts';
 export { afterSelectAll, afterToggle, selectionState, type SelectionState } from './domain/selection.ts';

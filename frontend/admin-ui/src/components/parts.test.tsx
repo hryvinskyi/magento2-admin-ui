@@ -286,6 +286,12 @@ describe('ModuleNav', () => {
         assert.equal(waiting.getAttribute('aria-current'), null);
         assert.equal(nav.querySelectorAll('[role="tab"]').length, 0);
     });
+
+    it('is no landmark on a page that stands alone in its module', () => {
+        renderWithKit(<><ModuleNav label="Pictures" items={[]} /><p>The page</p></>);
+        assert.ok(screen.getByText('The page'));
+        assert.equal(screen.queryByRole('navigation'), null);
+    });
 });
 
 describe('Pager', () => {

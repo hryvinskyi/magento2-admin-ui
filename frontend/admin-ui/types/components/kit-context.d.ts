@@ -19,6 +19,11 @@ export interface Kit {
     readonly locale: string;
     /** Words the kit's own phrases. */
     readonly translator: Translator;
+    /**
+     * Stands before every id `useElementId()` gives. The UI library counts ids anew in each tree, so a window mounted
+     * over a page as a tree of its own needs one that nothing else in the document has.
+     */
+    readonly idPrefix?: string | undefined;
 }
 export interface KitProviderProps {
     readonly kit: Kit;
@@ -31,3 +36,8 @@ export declare class MissingKitError extends Error {
 }
 /** The kit the nearest `KitProvider` holds; throws `MissingKitError` outside one. */
 export declare function useKit(): Kit;
+/**
+ * An id for an element of the component, the same for as long as it is drawn: what a label or a description points at.
+ * It starts with the kit's `idPrefix`, where the nearest `KitProvider` holds one, and works outside a provider too.
+ */
+export declare function useElementId(): string;

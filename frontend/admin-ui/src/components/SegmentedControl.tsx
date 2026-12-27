@@ -6,15 +6,15 @@
 
 /**
  * A choice of one among two to four short options drawn as one bar (a period, a device, a corner shape): a named
- * group of buttons, the chosen one pressed. The group is one stop of the Tab key, on the chosen button; the arrow
- * keys choose the neighbour and move to it, wrapping at the ends and passing over an option that is out of reach. A
- * locked group is dimmed and none of its buttons can be pressed. An option may carry a glyph before its label; the
- * glyph is decorative, the label names the option.
+ * group of buttons, the chosen one pressed. The group is one stop of the Tab key, on the chosen button (on the first
+ * one within reach while the chosen one is out of it); the arrow keys choose the neighbour and move to it, wrapping at
+ * the ends and passing over an option that is out of reach. A locked group is dimmed and none of its buttons can be
+ * pressed. An option may carry a glyph before its label; the glyph is decorative, the label names the option.
  */
 import type { JSX } from 'preact';
-import { useRef } from 'preact/hooks';
 import { choiceAfterKey } from '../domain/arrow-choice.ts';
 import { Icon } from './icons.tsx';
+import { useRovingChoice } from './use-roving-choice.ts';
 
 export interface SegmentOption {
     readonly value: string;
@@ -45,17 +45,8 @@ export function SegmentedControl({
     disabled = false,
     describedBy,
 }: SegmentedControlProps): JSX.Element {
-    const buttons = useRef(new Map<string, HTMLButtonElement>());
     const reachable = disabled ? [] : options.filter((option) => option.disabled !== true).map((option) => option.value);
-    const onKeyDown = (event: KeyboardEvent): void => {
-        const next = choiceAfterKey(reachable, value, event.key);
-        if (next === null) {
-            return;
-        }
-        event.preventDefault();
-        onChange(next);
-        buttons.current.get(next)?.focus();
-    };
+    const choice = useRovingChoice({ value, reachable, afterKey: choiceAfterKey, onChange });
     return (
         <div
             role="group"
@@ -63,7 +54,7 @@ export function SegmentedControl({
             aria-label={label}
             aria-describedby={describedBy}
             aria-disabled={disabled ? true : undefined}
-            onKeyDown={onKeyDown}
+            onKeyDown={choice.onKeyDown}
         >
             {options.map((option) => {
                 const chosen = option.value === value;
@@ -73,15 +64,9 @@ export function SegmentedControl({
                         type="button"
                         class="hui-segmented__option"
                         aria-pressed={chosen}
-                        tabIndex={chosen ? 0 : -1}
+                        tabIndex={choice.tabIndexOf(option.value)}
                         disabled={disabled || option.disabled === true}
-                        ref={(element) => {
-                            if (element === null) {
-                                buttons.current.delete(option.value);
-                            } else {
-                                buttons.current.set(option.value, element);
-                            }
-                        }}
+                        ref={choice.refOf(option.value)}
                         onClick={() => onChange(option.value)}
                     >
                         {option.icon === undefined ? null : <Icon name={option.icon} size={18} />}

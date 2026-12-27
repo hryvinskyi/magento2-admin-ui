@@ -123,6 +123,7 @@
                     <item name="shopping_bag" xsi:type="string">shopping_bag</item>
                     <item name="short_text" xsi:type="string">short_text</item>
                     <item name="show_chart" xsi:type="string">show_chart</item>
+                    <item name="smartphone" xsi:type="string">smartphone</item>
                     <item name="south_east" xsi:type="string">south_east</item>
                     <item name="storefront" xsi:type="string">storefront</item>
                     <item name="style" xsi:type="string">style</item>
@@ -130,6 +131,7 @@
                     <item name="swap_horiz" xsi:type="string">swap_horiz</item>
                     <item name="sync" xsi:type="string">sync</item>
                     <item name="table_rows" xsi:type="string">table_rows</item>
+                    <item name="tablet_mac" xsi:type="string">tablet_mac</item>
                     <item name="text_fields" xsi:type="string">text_fields</item>
                     <item name="touch_app" xsi:type="string">touch_app</item>
                     <item name="translate" xsi:type="string">translate</item>

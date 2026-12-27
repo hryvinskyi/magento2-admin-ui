@@ -28,8 +28,9 @@
  *
  * Sections: typeface · tokens and base · buttons and links · cards, panels, columns, pane heads · layout (stack,
  * grid, actions) · messages · fields · controls · badges · status panel · code · list · facts · disclosure · island
- * · text area · segmented control · filter chips · tabs · module navigation · data table · pager · drawer · card
- * states · state pill · progress bar · colour input · charts · store-view bar · code editor · hidden.
+ * · text area · segmented control · filter chips · tabs · module navigation · data table · pager · drawer · dialog
+ * · card states · state pill · progress bar · colour input · picture choice · position grid · screen values · focus
+ * point · charts · store-view bar · code editor · hidden.
  *
  * The typeface, Source Sans 3 (SIL Open Font License 1.1, the text beside the files), is served from the module's own
  * static files: the latin subset in three weights, so the admin never asks a font service. Any glyph outside the
@@ -178,6 +179,7 @@
     --hui-shadow-foot: 0 -4px 12px rgba(0, 0, 0, .05);
     --hui-shadow-segment: 0 1px 2px rgba(0, 0, 0, .16);
     --hui-swatch-ring: rgba(0, 0, 0, .15);
+    --hui-shadow-marker: 0 0 0 2px var(--hui-accent), 0 2px 8px rgba(0, 0, 0, .4);
     --hui-shadow-popover: 0 8px 24px rgba(0, 0, 0, .28);
 }
 
@@ -977,6 +979,7 @@
 }
 
 .hui-input--short { width: 90px; }
+.hui-input--short[type='number'] { width: 76px; }
 .hui-input--medium { width: 240px; }
 .hui-input--long { width: 340px; }
 .hui-input--full { width: 100%; }
@@ -2203,6 +2206,36 @@
     color: var(--hui-ink);
 }
 
+/* A title that can be pressed: the heading's own text with a glyph after it, on a quiet ground under the pointer. */
+.hui-page__title-action {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    max-width: calc(100% + 16px);
+    margin: -2px -8px;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: var(--hui-radius-box);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.hui-page__title-action,
+.hui-page__title-action:is(:hover, :focus, :active) {
+    background: none;
+    color: var(--hui-ink);
+}
+
+.hui-page__title-action:hover {
+    background: var(--hui-canvas);
+}
+
+.hui-page__title-action > .hui-icon {
+    flex: none;
+    color: var(--hui-muted);
+}
+
 .hui-page > .hui-modnav {
     padding: 0 22px;
     background: var(--hui-surface);
@@ -3000,6 +3033,239 @@
 
 .hui-colour__picker:empty {
     display: none;
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Picture choice
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/*
+ * One choice among a few, each a card with a picture: a `role="radiogroup"` of `role="radio"` buttons, the picture in
+ * a box of its own (`hui-picture__image`), the name with an optional badge, and a line under it. The chosen card
+ * (`aria-checked="true"`) takes a border twice as wide; the margin of the others keeps the row from moving. A locked
+ * group carries `aria-disabled="true"` and is dimmed once; one card out of reach is dimmed alone.
+ */
+.hui-pictures {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hui-picture {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: center;
+    margin: 1px;
+    padding: 12px 14px;
+    font-family: var(--hui-font);
+    font-weight: 400;
+    line-height: normal;
+    text-align: start;
+    border: 1px solid var(--hui-line);
+    border-radius: var(--hui-radius-card);
+    cursor: pointer;
+}
+
+.hui-picture,
+.hui-picture:is(:hover, :focus, :active) {
+    background: var(--hui-surface);
+    color: var(--hui-ink);
+}
+
+[aria-checked='true'].hui-picture {
+    margin: 0;
+    border: 2px solid var(--hui-accent);
+}
+
+[aria-checked='true'].hui-picture,
+[aria-checked='true'].hui-picture:is(:hover, :focus, :active) {
+    background: var(--hui-accent-bg);
+}
+
+.hui-picture:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.hui-pictures[aria-disabled='true'],
+.hui-pictures:not([aria-disabled='true']) .hui-picture:disabled {
+    opacity: .6;
+}
+
+.hui-picture__image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 48px;
+    overflow: hidden;
+    background: var(--hui-canvas);
+    border-radius: var(--hui-radius-box);
+    color: var(--hui-ink-soft);
+}
+
+[aria-checked='true'].hui-picture .hui-picture__image {
+    background: var(--hui-surface);
+    color: var(--hui-accent-ink);
+}
+
+.hui-picture__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.hui-picture__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.hui-picture__label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.hui-picture__description {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--hui-ink-soft);
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Position grid
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/*
+ * Where something stands in a box: a `role="radiogroup"` of nine places (`hui-position__place`), the chosen one
+ * (`aria-checked="true"`) filled with the accent, and its name beside the grid. The places are those of the box, so
+ * the grid is drawn from left to right in a page of either direction.
+ */
+.hui-position {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+[data-disabled='true'].hui-position {
+    opacity: .6;
+}
+
+.hui-position__grid {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(3, 34px);
+    gap: 3px;
+    padding: 3px;
+    direction: ltr;
+    background: var(--hui-surface);
+    border: 1px solid var(--hui-line-strong);
+    border-radius: var(--hui-radius-box);
+}
+
+.hui-position__place {
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.hui-position__place,
+.hui-position__place:is(:hover, :focus, :active) {
+    background: var(--hui-neutral);
+}
+
+[aria-checked='true'].hui-position__place,
+[aria-checked='true'].hui-position__place:is(:hover, :focus, :active) {
+    background: var(--hui-accent);
+}
+
+/* The ring fits the gap between two places, so the next one does not cover its edge. */
+.hui-position__place:focus-visible {
+    outline-offset: 1px;
+}
+
+/* The group is dimmed as a whole. */
+.hui-position__place:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.hui-position__name {
+    font-size: 13px;
+    color: var(--hui-ink-soft);
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Screen values
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/*
+ * One value for each screen, side by side: a `role="group"` of three columns, each the screen's glyph and name
+ * (`hui-screens__name`) over its control, which fills the column.
+ */
+.hui-screens {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.hui-screens__screen {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hui-screens__name {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--hui-muted);
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Focus point
+ * ------------------------------------------------------------------------------------------------------------ */
+
+/*
+ * The point of a picture that stays in view when the picture is cut: the whole picture in its own shape
+ * (`hui-focus-point__picture`, a `role="button"` that takes the press) with a ring around the point
+ * (`hui-focus-point__ring`, placed by `left` and `top` in percent). The ring is white within the accent colour, so it
+ * is seen on a light picture and on a dark one.
+ */
+.hui-focus-point__picture {
+    position: relative;
+    direction: ltr;
+    border-radius: var(--hui-radius-box);
+    cursor: crosshair;
+}
+
+[aria-disabled='true'].hui-focus-point__picture {
+    cursor: default;
+    opacity: .6;
+}
+
+.hui-focus-point__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+}
+
+.hui-focus-point__ring {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--hui-on-accent);
+    border-radius: 50%;
+    box-shadow: var(--hui-shadow-marker);
+    pointer-events: none;
+    translate: -50% -50%;
 }
 
 /* ------------------------------------------------------------------------------------------------------------

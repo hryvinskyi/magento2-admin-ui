@@ -43,6 +43,21 @@ if (is_dir($generated)) {
     $loader->add('', [$generated]);
 }
 
+// A factory that generated/code does not hold (an installation whose code was not generated yet, or a module run
+// standalone) is generated on demand into a temporary directory, as Magento's own unit test framework does.
+if (class_exists(\Magento\Framework\TestFramework\Unit\Autoloader\GeneratedClassesAutoloader::class)) {
+    $generatedCodeAutoloader = new \Magento\Framework\TestFramework\Unit\Autoloader\GeneratedClassesAutoloader(
+        [new \Magento\Framework\TestFramework\Unit\Autoloader\FactoryGenerator()],
+        new \Magento\Framework\Code\Generator\Io(
+            new \Magento\Framework\Filesystem\Driver\File(),
+            sys_get_temp_dir() . '/hryvinskyi-admin-ui-unit-generated'
+        )
+    );
+    spl_autoload_register(static function (string $className) use ($generatedCodeAutoloader): void {
+        $generatedCodeAutoloader->load($className);
+    });
+}
+
 // Magento's translate function, which the root autoloader does not load: classes that build
 // \Magento\Framework\Phrase messages call it.
 $translate = $vendorDir . '/magento/framework/Phrase/__.php';

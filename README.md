@@ -7,7 +7,7 @@ typeface they are drawn in. A
 module that wants the look composes these classes in its own markup. A page that does not ask for the kit never loads
 it.
 
-The module has four parts:
+The module has six parts:
 
 - **The stylesheet** (`hui-*` classes) and its typeface, linked by a layout handle. Server-rendered markup draws every
   part with the classes alone.
@@ -18,6 +18,10 @@ The module has four parts:
   document, the import map that resolves the kit and the UI library, and its entry module — and the module page: a
   module's header, tabs, store views, links, permissions and wording built into that document on the server and read
   and drawn by the browser kit.
+- **The endpoint contracts** (`Api\Endpoint`): read what a page sends, strictly, and answer it in the JSON the browser
+  kit's clients understand.
+- **The settings kit** (`Api\Settings`): a read-only status row for Stores › Configuration, and rules for typed settings
+  that are checked in the browser and again before anything is saved.
 - **The POST helper** (`Hryvinskyi_AdminUi/js/admin-post`): a RequireJS module that posts form fields to an admin
   endpoint for the scripts of pages that are not islands.
 
@@ -313,10 +317,22 @@ problems with `helpPlacement="below"`; a row that passes nothing is unchanged.
 </div>
 ```
 
-Widths: `--short` (90px), `--medium` (240px), `--long` (340px), `--full`, `--auto`. `hui-input--mono` sets the
+Widths: `--short` (90px, 76px on a number input), `--medium` (240px), `--long` (340px), `--full`, `--auto`. `hui-input--mono` sets the
 monospace stack; `hui-input--masked` draws a value that is shown but not editable. `aria-invalid="true"` draws the
 error border. `hui-select--strong` sets the value in bold; `hui-select--compact` is a small native select for a table
 cell.
+
+The script's `TextInput` takes the `type` `text`, `search`, `number` or `date`. A number has `min`, `max` and `step`:
+
+```tsx
+<TextInput id="stay" type="number" width="short" suffix={t('seconds')} min={1} max={60} step={0.5}
+    value={stay} onInput={setStay} />
+```
+
+`onInput` hears a number within the limits as it is typed, and `''` for an emptied field. A number beyond a limit is
+held back while it is typed and is handed on as the limit when the field is left; a text that is no number is never
+handed on, and the field then shows `value` again. `step` moves the field's arrows only, so 1.3 can be typed beside a
+step of 0.5. A date is the browser's own field; its value is `YYYY-MM-DD`, or `''` while none is set.
 
 ### Switch
 
@@ -601,7 +617,9 @@ from a module page's document.
 `PageShell` takes three optional parts for a page that edits one thing: `title` is the heading in place of the
 document's page name, `trail` (`{ label, href }`) follows the module's name above the heading with a `›` and a link
 one step up, and `bar` is a row under the navigation (`hui-page__bar`, as wide as the page, wrapping its controls).
-A page that passes none draws the frame as before.
+A page that passes none draws the frame as before. `titleAction` (`{ label, icon, onClick, id }`) makes the title a
+button with a glyph after it (`hui-page__title-action`), for a page that renames the thing it edits; the heading still
+reads as the title alone, and `label` describes what the press does.
 
 ### Data table
 
@@ -711,6 +729,26 @@ than a drawer (`--hui-dialog-width`, 980 px): a head with a glyph's tile (`icon`
 (`subtitle`) and Close, a row that stays in place (`bar`), a body that scrolls and has no padding of its own, and a
 foot. The behaviour is the drawer's (`Dialog`): Escape, the scrim and Close call one `onClose`, focus stays inside
 while it is open and goes back when it closes.
+
+A module that draws a window of its own takes the same behaviour from the hook `useModal({ onClose, returnFocusId? })`.
+It returns `panel` (the `ref` of the panel, which needs `tabIndex={-1}`), `onKeyDown` for the panel, and `close` for the
+scrim and a Close button. Call it in a component that is drawn only while the window is open:
+
+```tsx
+function Picker({ onClose }: { readonly onClose: () => void }): JSX.Element {
+    const { panel, onKeyDown, close } = useModal({ onClose });
+    return (
+        <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="picker-title" tabIndex={-1} onKeyDown={onKeyDown}>
+            …<button type="button" onClick={close}>{t('Close')}</button>
+        </div>
+    );
+}
+```
+
+A window that is mounted into another module's page is a tree of its own, and the UI library counts ids anew in each
+tree. Give the kit of its `KitProvider` an `idPrefix` that nothing else on the page has, a new one for each mount, and
+take the ids of your elements from `useElementId()` in place of `useId()`. Otherwise two elements get one id, and the
+window can lose the name that a screen reader says.
 
 ### Skeleton
 
@@ -864,6 +902,100 @@ every colour shown as picked to `onPick` in lower case, calls `onClose` when the
 when `signal` aborts; it resolves `true` once the picker is drawn and `false` when the script could not be loaded or
 could not draw, after telling `report` why, or when `signal` aborted first. It never rejects.
 
+### Picture choice
+
+```html
+<div role="radiogroup" id="type" class="hui-pictures" aria-label="Shown as">
+    <button type="button" role="radio" class="hui-picture" aria-checked="true"
+            aria-labelledby="type-0-label" aria-describedby="type-0-badge type-0-description">
+        <span class="hui-picture__image" aria-hidden="true"><svg class="hui-icon hui-icon--26">…</svg></span>
+        <span class="hui-picture__text">
+            <span class="hui-picture__head">
+                <span id="type-0-label" class="hui-picture__label">Slideshow</span>
+                <span id="type-0-badge"><span class="hui-badge hui-badge--neutral">In use</span></span>
+            </span>
+            <span id="type-0-description" class="hui-picture__description">One at a time, over the whole width.</span>
+        </span>
+    </button>
+    <button type="button" role="radio" class="hui-picture" aria-checked="false" tabindex="-1" …>…</button>
+</div>
+```
+
+One choice among a few, each a card with a picture: a glyph or an inline SVG in a box of 60 by 48 pixels, in
+`currentColor`, so it takes the accent when its card is chosen. The script's `PictureChoice` takes `id`, `label`,
+`value`, `onChange` and `options` (`value`, `label`, `picture`, and optionally `description`, `badge` and `disabled`).
+The group is one Tab stop; the arrow keys choose the neighbour, wrapping and passing over a card out of reach. A card is
+announced by its name, with its badge and its line as the description. `disabled` locks the whole group.
+
+### Position grid
+
+```html
+<div class="hui-position">
+    <div role="radiogroup" class="hui-position__grid" aria-label="Where the text stands">
+        <button type="button" role="radio" class="hui-position__place" aria-checked="true" aria-label="Top left"
+                title="Top left"></button>
+        <!-- eight more, row by row, each aria-checked="false" tabindex="-1" -->
+    </div>
+    <span class="hui-position__name">Top left</span>
+</div>
+```
+
+One of the nine places of a box. The script's `PositionGrid` takes `label`, `value`, `onChange` and `names`, the
+translated name of each place. A `Position` is `top-left`, `top-center`, `top-right`, `middle-left`, `middle`,
+`middle-right`, `bottom-left`, `bottom-center` or `bottom-right` (`POSITIONS` lists them); a module that stores other
+codes maps them. The arrow keys go across and down, no further than the edge. The grid is drawn from left to right in a
+page of either direction, because it stands for the box.
+
+### Screen values
+
+```html
+<div role="group" class="hui-screens" aria-label="Items in view">
+    <div class="hui-screens__screen">
+        <label class="hui-screens__name" for="columns-desktop">
+            <svg class="hui-icon hui-icon--14" aria-hidden="true">…</svg>Desktop
+        </label>
+        <div class="hui-input-row">
+            <input id="columns-desktop" class="hui-input hui-input--full" type="number" aria-label="Items in view, Desktop">
+        </div>
+    </div>
+    <!-- the tablet and the phone -->
+</div>
+```
+
+One value for each screen. A value is a `ByScreen<T>`, `{ desktop, tablet, phone }`, and a change hands on a new one
+with the other two screens as they were. `ScreenNumbers` draws number inputs held to `min` and `max`; an emptied field
+goes back to the number its screen had. `ScreenValues` draws a control of the page's own from a function, once for each
+screen, with the `id`, the accessible name (`label`), the `value` and the `onChange` of that screen:
+
+```tsx
+<ScreenNumbers id="columns" label={t('Items in view')} names={screenNames} value={columns} onChange={setColumns}
+    min={1} max={8} step={0.5} />
+
+<ScreenValues id="shape" label={t('Shape of the picture')} names={screenNames} value={shape} onChange={setShape}>
+    {(cell) => <SelectInput id={cell.id} label={cell.label} value={cell.value} options={shapes} width="full"
+        disabled={cell.disabled} onChange={cell.onChange} />}
+</ScreenValues>
+```
+
+### Focus point
+
+```html
+<div class="hui-focus-point">
+    <div role="button" class="hui-focus-point__picture" tabindex="0"
+         aria-label="Focus point, 40% from the left, 60% from the top">
+        <img class="hui-focus-point__image" src="…" width="1600" height="900" alt="" draggable="false">
+        <span class="hui-focus-point__ring" style="left: 40%; top: 60%"></span>
+    </div>
+    <span role="status" class="hui-sr-only"></span>
+</div>
+```
+
+The point of a picture that stays in view when the picture is cut to another shape. The script's `FocusPoint` takes
+`src`, the picture's own `width` and `height`, `value` (`{ x, y }`, whole percents from the left and from the top),
+`describe` (a point in translated words) and `onChange`. A press moves the point to the pressed spot, an arrow key by
+one percent, never outside the picture; each move is announced in the words of `describe`. The ring's shadow is
+`--hui-shadow-marker`.
+
 ### Charts
 
 ```html
@@ -1000,7 +1132,7 @@ the editor's `--hui-code-key`, `--hui-code-string`, `--hui-code-field`, `--hui-c
 shapes (`--hui-radius-*`, `--hui-shadow-*`), the chart series (`--hui-series-1` … `--hui-series-4`), the drawer
 (`--hui-drawer-width`, `--hui-drawer-width-narrow`, `--hui-drawer-layer`, `--hui-scrim`), the dialog
 (`--hui-dialog-width`, `--hui-dialog-width-alert`, `--hui-shadow-dialog`), the colour swatch's ring
-(`--hui-swatch-ring`), the code editor's list (`--hui-shadow-popover`) and the font stacks (`--hui-font`, `--hui-mono`). The stylesheet's token block lists them all.
+(`--hui-swatch-ring`), the focus point's ring (`--hui-shadow-marker`), the code editor's list (`--hui-shadow-popover`) and the font stacks (`--hui-font`, `--hui-mono`). The stylesheet's token block lists them all.
 
 ## The browser kit
 
@@ -1240,6 +1372,103 @@ const answer = await client.get(urls.snippet, { signal, query: { id }, answered:
 A named status still fails as `expired` when the response was redirected, and as the status would fail had it not
 been named when its body is not JSON or is the admin's expired answer.
 
+### The upload client
+
+`createUploadClient({ formKey, baseUrl, request })` sends one file with `send(url, file, options)`. It uses an
+`XMLHttpRequest`, which `request` makes anew for each file, because `fetch` cannot tell how much of a body is up:
+
+```ts
+const uploads = createUploadClient({ formKey, baseUrl, request: () => new XMLHttpRequest() });
+
+const answer = await uploads.send(urls.upload, file, { signal, onProgress: setPercent, field: 'image' });
+```
+
+The file goes as a form's file (`file` unless `field` names another) with `form_key` and `isAjax` in the query. The
+answer comes back as `unknown` and a failure is a `RequestError` of the JSON client's kinds; `query` and `answered` work
+as they do there. `onProgress` hears whole percents from 0 to 100, each once and never back; at 100 the bytes are up and
+the server still has its own work to do. Aborting `signal` ends the request and rejects with the signal's own reason.
+Without `timeoutMs` the deadline is 30 seconds and one more for every 128 KB of the file. Nothing is retried.
+
+### An endpoint for the two clients
+
+A controller answers through `Api\Endpoint\EndpointInterface` and reads the request through
+`Api\Endpoint\RequestReaderInterface`:
+
+```php
+class Rename extends Action implements HttpPostActionInterface
+{
+    public const ADMIN_RESOURCE = 'Vendor_Module::pictures';
+
+    public function __construct(
+        Context $context,
+        private readonly EndpointInterface $endpoint,
+        private readonly RequestReaderInterface $requests,
+        private readonly RenamePictureInterface $rename
+    ) {
+        parent::__construct($context);
+    }
+
+    public function execute(): ResultInterface
+    {
+        return $this->endpoint->answer('pictures.rename', function (): array {
+            $body = $this->requests->body($this->getRequest(), 'id', 'name');
+
+            return ['name' => $this->rename->execute($body->number('id'), $body->text('name'))];
+        });
+    }
+}
+```
+
+`RenamePictureInterface` is the module's own service. Read the request inside the function: a request of the wrong shape
+is answered only there. The admin's session is closed before the function runs, so store nothing in the session from it.
+
+| What the work does | Status | Body | In the kit's client |
+|---|---|---|---|
+| returns data | 200 | the data | the answer |
+| throws an exception a refusal is registered for | the refusal's | the refusal's | the answer, when the request names the status in `answered` |
+| throws `InvalidRequestException` | 400 | `{"error": "<member>"}` | `rejected`, with the member's name as the reason |
+| fails in any other way | 500 | `{"error": "error"}` | `server` |
+
+Only a failure is logged, as `An admin endpoint failed.` with the endpoint's name and the exception.
+
+**Say how a refusal is answered** in the module's global `etc/di.xml`. The name of the item is the class of the exception:
+
+```xml
+<virtualType name="VendorModulePictureInUse" type="Hryvinskyi\AdminUi\Model\Endpoint\SentenceRefusal">
+    <arguments>
+        <argument name="status" xsi:type="number">409</argument>
+        <argument name="code" xsi:type="string">used</argument>
+    </arguments>
+</virtualType>
+<type name="Hryvinskyi\AdminUi\Model\Endpoint\Endpoint">
+    <arguments>
+        <argument name="refusals" xsi:type="array">
+            <item name="Vendor\Module\Api\Exception\PictureInUseException" xsi:type="object">VendorModulePictureInUse</item>
+        </argument>
+    </arguments>
+</type>
+```
+
+`SentenceRefusal` answers `{"refused": "used", "message": "…"}` with the sentence of a `LocalizedException`; any other
+exception gets no `message`. For another body, implement `Api\Endpoint\RefusalInterface`. An exception is answered by the
+nearest item: its own class, then its parents, then its interfaces. Items for a class of the framework, such as
+`LocalizedException`, hold for the endpoints of every module, so name your own classes. Keep the pool in `etc/di.xml`: an
+array argument in `etc/adminhtml/di.xml` replaces the global one.
+
+**What the reader reads:**
+
+- `body($request, ...$known)`: a JSON object. A member that is not among `$known` is refused.
+- `params($request)`: the address and form fields, all of them texts. A number is read from its digits, a flag from `1`
+  or `0`, and a parameter nobody reads is passed over.
+- `file($request, $name)`: the one file of an upload (`file` when `$name` is left out), as PHP describes it. Look at its
+  `error` before using it: a file that broke off on its way is handed on. When the request was larger than
+  `post_max_size`, PHP hands over nothing, and the file is refused as missing.
+
+The first two give `Api\Endpoint\MembersInterface`: `text`, `number`, `decimal`, `flag`, `texts`, `numbers`,
+`object($name, ...$known)`, `objects($name, ...$known)`, `map` and `has`. A member that is missing or of another kind is
+refused by its name, with a dot for each level: `focus.x`, `items.1.title`. Ask `has()` first for a member that may be
+left out. `refuse($name)` refuses a value of the right kind that the endpoint cannot take.
+
 ### The POST helper for RequireJS scripts
 
 A RequireJS script of an admin page that is not an island posts through `Hryvinskyi_AdminUi/js/admin-post`.
@@ -1327,6 +1556,121 @@ public function getPhrases(): array
 From `frontend/admin-ui/` (Node 22.15 or newer): `npm ci`, then `npm run check` (TypeScript, strict), `npm test`,
 `npm run build` (the browser files, the colour picker's stylesheet and licence copied from its package, and the
 declarations) and `npm run verify-build`.
+
+## A section of Stores › Configuration
+
+The page of every section links the kit's `settings.css`, so a module adds no layout for the two parts below.
+
+### A status row
+
+A read-only row shows what holds in the scope the page is open for: lines in a box, each with a green dot, or a grey one
+while something is missing. The row has no scope label and no box to inherit a value with.
+
+1. Implement `Api\Settings\StatusLineInterface` for each line. Both methods get the website's and the store view's id from
+   the page's address: both are `null` for the default configuration, and only the store view's is given for a store
+   view.
+
+   ```php
+   class ImageFormats implements StatusLineInterface
+   {
+       public function __construct(private readonly FormatsInterface $formats) {}
+
+       public function getSentences(?int $websiteId, ?int $storeId): array
+       {
+           return [
+               $this->formats->hasAvif()
+                   ? __('This server writes AVIF.')->render()
+                   : __('This server cannot write AVIF.')->render(),
+           ];
+       }
+
+       public function isComplete(?int $websiteId, ?int $storeId): bool
+       {
+           return $this->formats->hasAvif();
+       }
+   }
+   ```
+
+   `FormatsInterface` is the module's own service. A line that returns no sentences is left out. The sentences are
+   printed as text, never as HTML.
+
+2. Make a virtual type of the row in the global `etc/di.xml`:
+
+   ```xml
+   <virtualType name="VendorModuleServerStatus" type="Hryvinskyi\AdminUi\Block\Adminhtml\Settings\StatusField">
+       <arguments>
+           <argument name="lines" xsi:type="array">
+               <item name="formats" xsi:type="object">Vendor\Module\Model\Settings\ImageFormats</item>
+           </argument>
+       </arguments>
+   </virtualType>
+   ```
+
+3. Name it in `system.xml`:
+
+   ```xml
+   <field id="server" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+       <label>This Server</label>
+       <frontend_model>VendorModuleServerStatus</frontend_model>
+   </field>
+   ```
+
+### Corrections for typed settings
+
+A correction is a rule for the value of one field and the sentence for a value that breaks it. The browser checks it when
+the form is sent: the page is not left, each wrong field has its sentence under it in red, above the field's note, and a
+banner says how many fields to correct. The server checks it again before anything of the form is stored. A module writes no script for this.
+
+```xml
+<virtualType name="VendorModuleTabletWidth" type="Hryvinskyi\AdminUi\Model\Settings\Correction">
+    <arguments>
+        <argument name="path" xsi:type="string">vendor_module/screens/tablet</argument>
+        <argument name="check" xsi:type="string">whole_number</argument>
+        <argument name="sentence" xsi:type="string">Enter a whole number of pixels.</argument>
+        <argument name="terms" xsi:type="array">
+            <item name="min" xsi:type="number">320</item>
+            <item name="max" xsi:type="number">2000</item>
+        </argument>
+    </arguments>
+</virtualType>
+<virtualType name="VendorModuleDesktopAfterTablet" type="Hryvinskyi\AdminUi\Model\Settings\Correction">
+    <arguments>
+        <argument name="path" xsi:type="string">vendor_module/screens/desktop</argument>
+        <argument name="check" xsi:type="string">greater_than</argument>
+        <argument name="sentence" xsi:type="string">Desktop has to start after tablet, which starts at %1.</argument>
+        <argument name="terms" xsi:type="array">
+            <item name="field" xsi:type="string">vendor_module/screens/tablet</item>
+        </argument>
+    </arguments>
+</virtualType>
+<type name="Hryvinskyi\AdminUi\Model\Settings\CorrectionPool">
+    <arguments>
+        <argument name="corrections" xsi:type="array">
+            <item name="vendor_module_tablet" xsi:type="object">VendorModuleTabletWidth</item>
+            <item name="vendor_module_desktop" xsi:type="object">VendorModuleDesktopAfterTablet</item>
+        </argument>
+    </arguments>
+</type>
+```
+
+| Check | Terms | The value is right when | `%1` |
+|---|---|---|---|
+| `whole_number` | `min` (0 when left out), `max`, both optional | it is a whole number within the limits | none |
+| `greater_than` | `field`, the path of the other field | it is greater than the other field's value, or either is no whole number | the other field's value |
+
+- `path` is `section/group/field` of `system.xml`. The field stands directly in a group and has no `config_path`.
+- Several corrections of one field are checked in the order of their items, and the first one it breaks speaks. Give a
+  field that has `greater_than` a `whole_number` as well.
+- Spaces around a number are allowed and are stored as typed: trim the value where you read it.
+- The sentence is English; its translation is a row of the module's own dictionaries, which
+  `bin/magento i18n:collect-phrases` does not list.
+- A field that is not in the form, because another setting hides it, is not checked.
+- The browser does not check a field that inherits its value; the server does. When a store view raises the tablet's
+  width over the desktop's inherited one, the form is sent, nothing is saved, and the sentences stand over the page, one
+  for each wrong field after the field's label: "Tablet Starts At: Enter a whole number of pixels." The label is the one
+  of `system.xml`, translated; a field without a label has the sentence alone.
+- A check of your own implements `Api\Settings\CorrectionCheckInterface` and is an item of the argument `checks` of the same
+  type. The server alone runs it.
 
 ## Browser support
 

@@ -15,9 +15,8 @@
  * its footer stay in place while the body scrolls. A page sets its width through `--hui-dialog-width`.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { useId } from 'preact/hooks';
 import { Icon } from './icons.tsx';
-import { useKit } from './kit-context.tsx';
+import { useElementId, useKit } from './kit-context.tsx';
 import { useModal } from './use-modal.ts';
 
 export interface DialogProps {
@@ -55,8 +54,8 @@ export function Dialog({
     children,
 }: DialogProps): JSX.Element {
     const { t } = useKit().translator;
-    const titleId = useId();
-    const bodyId = useId();
+    const titleId = useElementId();
+    const bodyId = useElementId();
     const { panel, onKeyDown, close } = useModal({ onClose, returnFocusId });
     const heading = <h2 id={titleId} class={`hui-dialog__title hui-dialog__title--${titleStyle}`}>{title}</h2>;
 

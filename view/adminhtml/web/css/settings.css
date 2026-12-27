@@ -1,0 +1,54 @@
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/* A read-only status row of Stores > Configuration: each line with its dot, in a box as wide as a control */
+.hui-settings-status {
+    background: #f8f8f8;
+    border: 1px solid #e3e3e3;
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.7rem 1rem;
+}
+
+.hui-settings-status__line {
+    align-items: flex-start;
+    display: flex;
+    gap: 0.8rem;
+}
+
+.hui-settings-status__dot {
+    background: #79a22e;
+    border-radius: 50%;
+    flex: none;
+    height: 0.8rem;
+    margin-top: 0.5rem;
+    width: 0.8rem;
+}
+
+.hui-settings-status__dot--incomplete {
+    background: #6b6b6b;
+}
+
+.hui-settings-status__text {
+    font-size: 1.3rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * The sentence of a wrong value: plain text between the control and the field's note. Only a field that carries a
+ * correction has the class, so every other message of Stores > Configuration keeps the look of the platform.
+ */
+.hui-settings-correction ~ label.mage-error {
+    background: none;
+    border: 0;
+    color: #e22626;
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.4;
+    margin: 0.6rem 0 0;
+    padding: 0;
+}

@@ -5,7 +5,43 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.7.0] - Unreleased
+## [1.8.0] - 2026-12-27
+
+### Added
+- `PictureChoice` (`hui-pictures`): a choice of one among a few cards, each with a picture, a name with an optional badge
+  and a line under it.
+- `PositionGrid` (`hui-position`): one of the nine places of a box, chosen in a grid, with its name beside it.
+- `ScreenValues` (`hui-screens`): one value for each of the desktop, the tablet and the phone, with a control of the
+  page's own; `ScreenNumbers` is the same with number inputs held to their limits.
+- `FocusPoint` (`hui-focus-point`): the point of a picture that stays in view when the picture is cut, set with the
+  pointer or the arrow keys.
+- `TextInput` takes the types `number` (with `min`, `max` and `step`) and `date`. A number beyond a limit is held back
+  while it is typed and becomes the limit when the field is left.
+- `createUploadClient`: sends one file to the admin, reports how much of it is up, stops when the caller aborts, and
+  fails with the same kinds of `RequestError` as the JSON client.
+- `useModal`, the behaviour of the drawer and the dialog for a window a module draws itself: focus inside while it is
+  open and back where it was when it closes, Escape, and a page behind that does not scroll.
+- `useElementId`, the id of an element a module draws, and `idPrefix` of the kit a `KitProvider` takes: a window mounted
+  over a page as a tree of its own gives a prefix, so its ids are never those of the page.
+- `PageShell` takes `titleAction`: the title is a button with a glyph after it, for a page that renames what it edits.
+- The token `--hui-shadow-marker`, and the glyphs `smartphone` and `tablet_mac` among those every island page prints.
+- `Api\Endpoint`: an endpoint's work runs through `EndpointInterface`, which answers its data, a refusal, a malformed
+  request or a failure in the JSON the kit's clients read; a module registers its refusals by exception class.
+  `RequestReaderInterface` reads a JSON body, form fields or an uploaded file and refuses what is wrong by its name.
+- `Api\Settings`: `StatusField`, a read-only row of Stores › Configuration that prints status lines with a dot, and
+  corrections, rules for typed settings with a sentence under the field and a banner over the page, checked in the
+  browser and again before the save, where each sentence stands after the label of its field.
+
+### Changed
+- `hui-input--short` is 76 pixels wide on a number input (90 on any other).
+- The module requires `magento/module-config`.
+
+### Fixed
+- `SegmentedControl` can be reached with the Tab key while its value is none of its options or out of reach.
+- `ModuleNav`, and with it `PageShell`, draws nothing for a page without tabs, in place of an empty bar.
+- `MenuButton` keeps the keys its open menu uses: Escape closes the menu and no longer the dialog or the drawer around it.
+
+## [1.7.0] - 2026-12-27 (included in 1.8.0)
 
 ### Added
 - `Dialog` (`hui-dialog`): a modal panel in the middle of the page, to ask before something that cannot be taken back

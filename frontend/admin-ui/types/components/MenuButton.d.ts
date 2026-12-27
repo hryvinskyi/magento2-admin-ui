@@ -17,7 +17,8 @@
  * The page holds whether the menu is open, so it can mark the row while it is. Opening moves focus to the first
  * action that can be taken; the arrow keys move between those actions (wrapping), Home and End to the first and the
  * last. Escape closes the menu and gives focus back to the button; Tab, a press outside the menu and choosing an
- * action close it too. A press outside does nothing but close it: what lies under the pointer takes the next press.
+ * action close it too. A key the menu uses goes no further, so Escape closes the menu and not the window around it.
+ * A press outside does nothing but close it: what lies under the pointer takes the next press.
  * Choosing an action closes the menu and gives focus back to the button before the action runs.
  *
  * The open list stands outside the flow of the page, fixed to the window, so a card or a panel that cuts what

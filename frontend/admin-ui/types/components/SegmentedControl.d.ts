@@ -5,10 +5,10 @@
  */
 /**
  * A choice of one among two to four short options drawn as one bar (a period, a device, a corner shape): a named
- * group of buttons, the chosen one pressed. The group is one stop of the Tab key, on the chosen button; the arrow
- * keys choose the neighbour and move to it, wrapping at the ends and passing over an option that is out of reach. A
- * locked group is dimmed and none of its buttons can be pressed. An option may carry a glyph before its label; the
- * glyph is decorative, the label names the option.
+ * group of buttons, the chosen one pressed. The group is one stop of the Tab key, on the chosen button (on the first
+ * one within reach while the chosen one is out of it); the arrow keys choose the neighbour and move to it, wrapping at
+ * the ends and passing over an option that is out of reach. A locked group is dimmed and none of its buttons can be
+ * pressed. An option may carry a glyph before its label; the glyph is decorative, the label names the option.
  */
 import type { JSX } from 'preact';
 export interface SegmentOption {

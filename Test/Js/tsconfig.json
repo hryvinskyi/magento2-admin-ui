@@ -23,6 +23,7 @@
     },
     "include": [
         "../../view/adminhtml/web/js/*.js",
+        "../../view/adminhtml/web/js/settings/*.js",
         "types/*.d.ts"
     ]
 }

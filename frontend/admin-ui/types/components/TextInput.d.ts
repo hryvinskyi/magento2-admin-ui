@@ -4,7 +4,13 @@
  * GitHub: https://github.com/hryvinskyi
  */
 /**
- * Text controls: a text input (monospace for identifiers), and a secret input that never shows a stored secret.
+ * Text controls: a text input (monospace for identifiers), which also takes a number or a date, and a secret input
+ * that never shows a stored secret.
+ *
+ * A number is handed on as typed while it is within its limits, an emptied field as `''`. What is typed on the way to
+ * a number — beyond a limit, or no number yet — stays in the field and is held back; on leaving the field, a number
+ * beyond a limit becomes that limit, and the field shows the caller's value again. A date is the browser's own date
+ * field: its value is `YYYY-MM-DD`, or `''` while none is set.
  *
  * The secret input is told only whether a secret is stored, never the secret. A stored secret shows as a mask the
  * input holds in place of any value, and offers Replace, which starts typing a new one; either way a note says the
@@ -12,7 +18,7 @@
  * replacement back. Whatever is typed is the caller's to send; the input never reads anything back.
  */
 import type { JSX } from 'preact';
-/** 90, 240 or 340 pixels, the whole row, or as wide as the content. */
+/** 90 (76 for a number), 240 or 340 pixels, the whole row, or as wide as the content. */
 export type ControlWidth = 'short' | 'medium' | 'long' | 'full' | 'auto';
 export interface TextInputProps {
     readonly id: string;
@@ -31,9 +37,15 @@ export interface TextInputProps {
     readonly suffix?: string | undefined;
     /** The accessible name when no label element names the input. */
     readonly label?: string | undefined;
-    readonly type?: 'text' | 'search' | undefined;
+    readonly type?: 'text' | 'search' | 'number' | 'date' | undefined;
+    /** The smallest number allowed; for a number. */
+    readonly min?: number | undefined;
+    /** The largest number allowed; for a number. */
+    readonly max?: number | undefined;
+    /** How far the field's arrows move a number; a number between two steps can still be typed. */
+    readonly step?: number | undefined;
 }
-export declare function TextInput({ id, value, onInput, onBlur, disabled, invalid, describedBy, placeholder, mono, width, suffix, label, type, }: TextInputProps): JSX.Element;
+export declare function TextInput({ type, onInput, onBlur, ...input }: TextInputProps): JSX.Element;
 export interface SecretInputProps {
     readonly id: string;
     /** Whether a secret is stored on the server. */

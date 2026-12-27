@@ -14,7 +14,7 @@ import { afterEach, describe, it, type TestContext } from 'node:test';
 import { cleanup, fireEvent, screen } from '@testing-library/preact';
 import { render, type JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { MenuButton, MessageStrip, Switch } from '@hryvinskyi/admin-ui';
+import { Dialog, MenuButton, MessageStrip, Switch } from '@hryvinskyi/admin-ui';
 import { phraseLog, renderWithKit, testKit } from '../../test/support/kit.tsx';
 
 afterEach(cleanup);
@@ -88,6 +88,26 @@ describe('MenuButton', () => {
         assert.equal(screen.queryByRole('menu'), null);
         assert.equal(button.getAttribute('aria-expanded'), 'false');
         assert.equal(document.activeElement, button);
+    });
+
+    it('keeps the keys it uses from the window around it, and leaves that window the Tab that moves the focus on', () => {
+        const heard: string[] = [];
+        let closed = 0;
+        renderWithKit(
+            <Dialog title="Products" onClose={() => { closed += 1; }} actions={null}>
+                <div onKeyDown={(event) => heard.push(event.key)}><RowMenu chosen={[]} /></div>
+            </Dialog>
+        );
+        const button = screen.getByRole('button', { name: 'More for Product' });
+        fireEvent.click(button);
+        fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Duplicate' }), { key: 'ArrowDown' });
+        fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Export' }), { key: 'Escape' });
+        assert.deepEqual([screen.queryAllByRole('menu').length, heard, closed], [0, [], 0]);
+
+        fireEvent.click(button);
+        fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Duplicate' }), { key: 'Tab' });
+        fireEvent.keyDown(button, { key: 'Escape' });
+        assert.deepEqual([screen.queryAllByRole('menu').length, heard, closed], [0, ['Tab', 'Escape'], 1]);
     });
 
     it('hears a key pressed before the page is painted with it open, and spends no press made before it is painted closed', () => {

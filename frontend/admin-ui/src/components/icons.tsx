@@ -50,9 +50,10 @@ export function isIconName(name: string): name is IconName {
 
 /** The glyphs the kit's own parts draw, which every page of the kit prints, in alphabetical order. */
 export const ICON_NAMES: readonly IconName[] = Object.freeze([
-    'arrow_back', 'arrow_forward', 'check', 'check_circle', 'chevron_left', 'chevron_right', 'close', 'edit', 'error',
-    'expand_less', 'expand_more', 'hourglass_empty', 'info', 'language', 'lock', 'more_vert', 'open_in_new',
-    'pause_circle', 'progress_activity', 'refresh', 'search', 'tune', 'warning',
+    'arrow_back', 'arrow_forward', 'check', 'check_circle', 'chevron_left', 'chevron_right', 'close',
+    'desktop_windows', 'edit', 'error', 'expand_less', 'expand_more', 'hourglass_empty', 'info', 'language', 'lock',
+    'more_vert', 'open_in_new', 'pause_circle', 'progress_activity', 'refresh', 'search', 'smartphone', 'tablet_mac',
+    'tune', 'warning',
 ]);
 
 /** Checks the name's form only. Use the Icon fallback prop for names the page may not hold. */

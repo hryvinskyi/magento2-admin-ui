@@ -18,15 +18,16 @@ const PREFIX = 'Hryvinskyi_AdminUi/js/';
 
 /**
  * @param {string} id e.g. "Hryvinskyi_AdminUi/js/admin-post"
+ * @param {Object<string, *>} [platform] The admin's own modules a file asks for, by id
  * @returns {*} What the module's factory returns
  */
-function load(id) {
+function load(id, platform = {}) {
     const file = path.join(ROOT, (id.startsWith(PREFIX) ? id.slice(PREFIX.length) : id) + '.js');
     let exported;
 
     vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
         define: (deps, factory) => {
-            exported = factory(...deps.map(load));
+            exported = factory(...deps.map((dep) => dep in platform ? platform[dep] : load(dep, platform)));
         },
         AbortController,
         WeakSet,

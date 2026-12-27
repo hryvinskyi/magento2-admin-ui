@@ -26,6 +26,7 @@
  * builds its own at its composition root and hands it to what needs it.
  */
 import { RequestError } from '../domain/request-error.ts';
+import { adminAddress, JSON_ANSWER_HEADERS, readAnswer } from './admin-answer.ts';
 
 /** The part of a fetch response the client reads. */
 export interface HttpResponse {
@@ -64,83 +65,19 @@ export interface JsonClient {
 
 type Method = 'GET' | 'POST';
 
-type JsonText = { readonly ok: true; readonly value: unknown } | { readonly ok: false };
-
-function readJson(text: string): JsonText {
-    try {
-        const value: unknown = JSON.parse(text);
-        return { ok: true, value };
-    } catch {
-        return { ok: false };
-    }
-}
-
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** The reason a 400 answer gives: `error` as text, else `message` as text. */
-function rejectionReason(body: JsonText): string | null {
-    if (!body.ok || !isRecord(body.value)) {
-        return null;
-    }
-    const { error, message } = body.value;
-    if (typeof error === 'string' && error.trim() !== '') {
-        return error;
-    }
-    return typeof message === 'string' && message.trim() !== '' ? message : null;
-}
-
-/** The admin's answers to an expired session (`ajaxExpired`) and to a refused form key (`error: true`). */
-function isExpiredAnswer(value: unknown): boolean {
-    if (!isRecord(value)) {
-        return false;
-    }
-    const expired = value['ajaxExpired'];
-    return (expired !== undefined && expired !== null && expired !== false && expired !== 0) || value['error'] === true;
-}
-
-/** The answer as data, or the failure it stands for. */
-function interpret(response: HttpResponse, text: string, answered: readonly number[]): unknown {
-    if (response.redirected) {
-        throw new RequestError('expired');
-    }
-    const body = readJson(text);
-    if (answered.includes(response.status) && body.ok && !isExpiredAnswer(body.value)) {
-        return body.value;
-    }
-    if (response.status === 400) {
-        throw new RequestError('rejected', rejectionReason(body));
-    }
-    if (response.status === 403) {
-        throw new RequestError('forbidden');
-    }
-    if (response.status < 200 || response.status > 299) {
-        throw new RequestError('server');
-    }
-    if (!body.ok || isExpiredAnswer(body.value)) {
-        throw new RequestError('expired');
-    }
-    return body.value;
-}
-
 export function createJsonClient(options: JsonClientOptions): JsonClient {
     const send = async (method: Method, url: string, body: unknown, request: JsonRequestOptions): Promise<unknown> => {
-        const target = new URL(url, options.baseUrl);
-        for (const [name, value] of Object.entries(request.query ?? {})) {
-            target.searchParams.set(name, value);
-        }
-        target.searchParams.set('isAjax', 'true');
-        if (method === 'POST') {
-            target.searchParams.set('form_key', options.formKey());
-        }
-
+        const address = adminAddress(url, {
+            baseUrl: options.baseUrl,
+            query: request.query,
+            formKey: method === 'POST' ? options.formKey() : undefined,
+        });
         const deadline = AbortSignal.timeout(request.timeoutMs ?? DEFAULT_DEADLINE_MS);
         const init: RequestInit = {
             method,
             credentials: 'same-origin',
             headers: {
-                Accept: 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
+                ...JSON_ANSWER_HEADERS,
                 ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
             },
             signal: AbortSignal.any([request.signal, deadline]),
@@ -150,7 +87,7 @@ export function createJsonClient(options: JsonClientOptions): JsonClient {
         let response: HttpResponse;
         let text: string;
         try {
-            response = await options.fetch(target.href, init);
+            response = await options.fetch(address, init);
             text = await response.text();
         } catch (error) {
             if (request.signal.aborted) {
@@ -159,7 +96,7 @@ export function createJsonClient(options: JsonClientOptions): JsonClient {
             }
             throw new RequestError(deadline.aborted ? 'timeout' : 'network', null, { cause: error });
         }
-        return interpret(response, text, request.answered ?? []);
+        return readAnswer({ status: response.status, redirected: response.redirected, text }, request.answered ?? []);
     };
 
     return Object.freeze({

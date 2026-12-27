@@ -35,6 +35,43 @@
     <preference for="Hryvinskyi\AdminUi\Api\Page\StoreViewListInterface"
                 type="Hryvinskyi\AdminUi\Model\Page\StoreViewList"/>
 
+    <!-- The endpoints of a module's pages. A module says how its refusals are answered with items of the argument
+         "refusals" below, each named after the exception class it answers. -->
+    <preference for="Hryvinskyi\AdminUi\Api\Endpoint\EndpointInterface"
+                type="Hryvinskyi\AdminUi\Model\Endpoint\Endpoint"/>
+    <preference for="Hryvinskyi\AdminUi\Api\Endpoint\RequestReaderInterface"
+                type="Hryvinskyi\AdminUi\Model\Endpoint\RequestReader"/>
+    <preference for="Hryvinskyi\AdminUi\Model\Endpoint\MembersSourceInterface"
+                type="Hryvinskyi\AdminUi\Model\Endpoint\Members"/>
+    <type name="Hryvinskyi\AdminUi\Model\Endpoint\Endpoint">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Backend\Model\Auth\Session\Proxy</argument>
+            <argument name="refusals" xsi:type="array"/>
+        </arguments>
+    </type>
+
+    <!-- Typed settings of Stores > Configuration that are checked in the browser and again before a save. A module adds
+         its rules with items of the argument "corrections" below, and a check of its own with an item of "checks". -->
+    <preference for="Hryvinskyi\AdminUi\Api\Settings\CorrectionPoolInterface"
+                type="Hryvinskyi\AdminUi\Model\Settings\CorrectionPool"/>
+    <preference for="Hryvinskyi\AdminUi\Model\Settings\ValuesAfterSaveInterface"
+                type="Hryvinskyi\AdminUi\Model\Settings\ValuesAfterSave"/>
+    <preference for="Hryvinskyi\AdminUi\Model\Settings\BannerSentencesInterface"
+                type="Hryvinskyi\AdminUi\Model\Settings\BannerSentences"/>
+    <type name="Hryvinskyi\AdminUi\Model\Settings\CorrectionPool">
+        <arguments>
+            <argument name="corrections" xsi:type="array"/>
+            <argument name="checks" xsi:type="array">
+                <item name="whole_number" xsi:type="object">Hryvinskyi\AdminUi\Model\Settings\Check\WholeNumber</item>
+                <item name="greater_than" xsi:type="object">Hryvinskyi\AdminUi\Model\Settings\Check\GreaterThan</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\Config\Model\Config">
+        <plugin name="hryvinskyi_admin_ui_refuse_wrong_settings"
+                type="Hryvinskyi\AdminUi\Plugin\RefuseWrongSettings"/>
+    </type>
+
     <!-- JSON printed into a page escapes < and >, so no value can end the element it is printed in -->
     <type name="Hryvinskyi\AdminUi\Model\Page\ImportMapBuilder">
         <arguments>

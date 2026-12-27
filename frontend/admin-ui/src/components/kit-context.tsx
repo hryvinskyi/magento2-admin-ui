@@ -14,7 +14,7 @@
  * kit through its bare specifier.
  */
 import { createContext, type ComponentChildren, type JSX } from 'preact';
-import { useContext } from 'preact/hooks';
+import { useContext, useId } from 'preact/hooks';
 import type { Translator } from '../domain/translator.ts';
 
 export interface Kit {
@@ -22,6 +22,11 @@ export interface Kit {
     readonly locale: string;
     /** Words the kit's own phrases. */
     readonly translator: Translator;
+    /**
+     * Stands before every id `useElementId()` gives. The UI library counts ids anew in each tree, so a window mounted
+     * over a page as a tree of its own needs one that nothing else in the document has.
+     */
+    readonly idPrefix?: string | undefined;
 }
 
 const KitContext = createContext<Kit | null>(null);
@@ -50,4 +55,14 @@ export function useKit(): Kit {
         throw new MissingKitError();
     }
     return kit;
+}
+
+/**
+ * An id for an element of the component, the same for as long as it is drawn: what a label or a description points at.
+ * It starts with the kit's `idPrefix`, where the nearest `KitProvider` holds one, and works outside a provider too.
+ */
+export function useElementId(): string {
+    const own = useId();
+
+    return `${useContext(KitContext)?.idPrefix ?? ''}${own}`;
 }

@@ -14,9 +14,9 @@
  * the pages of a module is `ModuleNav`, a row of links.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { useRef } from 'preact/hooks';
 import { tabAfterKey } from '../domain/arrow-choice.ts';
 import { useKit } from './kit-context.tsx';
+import { useRovingChoice } from './use-roving-choice.ts';
 
 export interface TabItem {
     readonly value: string;
@@ -51,19 +51,9 @@ export interface TabsProps {
 
 export function Tabs({ id, label, value, tabs, onChange }: TabsProps): JSX.Element {
     const { n } = useKit().translator;
-    const elements = useRef(new Map<string, HTMLButtonElement>());
-    const values = tabs.map((tab) => tab.value);
-    const onKeyDown = (event: KeyboardEvent): void => {
-        const next = tabAfterKey(values, value, event.key);
-        if (next === null) {
-            return;
-        }
-        event.preventDefault();
-        onChange(next);
-        elements.current.get(next)?.focus();
-    };
+    const choice = useRovingChoice({ value, reachable: tabs.map((tab) => tab.value), afterKey: tabAfterKey, onChange });
     return (
-        <div role="tablist" class="hui-tabs" aria-label={label} onKeyDown={onKeyDown}>
+        <div role="tablist" class="hui-tabs" aria-label={label} onKeyDown={choice.onKeyDown}>
             {tabs.map((tab) => {
                 const selected = tab.value === value;
                 const ids = tabIds(id, tab.value);
@@ -76,14 +66,8 @@ export function Tabs({ id, label, value, tabs, onChange }: TabsProps): JSX.Eleme
                         class="hui-tabs__tab"
                         aria-selected={selected}
                         aria-controls={ids.panel}
-                        tabIndex={selected ? 0 : -1}
-                        ref={(element) => {
-                            if (element === null) {
-                                elements.current.delete(tab.value);
-                            } else {
-                                elements.current.set(tab.value, element);
-                            }
-                        }}
+                        tabIndex={choice.tabIndexOf(tab.value)}
+                        ref={choice.refOf(tab.value)}
                         onClick={() => onChange(tab.value)}
                     >
                         {tab.label}

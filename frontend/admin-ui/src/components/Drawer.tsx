@@ -18,9 +18,8 @@
  * anew), else the element that had focus when the drawer opened, if it is still on the page.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { useId } from 'preact/hooks';
 import { Icon } from './icons.tsx';
-import { useKit } from './kit-context.tsx';
+import { useElementId, useKit } from './kit-context.tsx';
 import type { MessageButtonAction } from './Notice.tsx';
 import { useModal } from './use-modal.ts';
 
@@ -56,7 +55,7 @@ export function Drawer({
     children,
 }: DrawerProps): JSX.Element {
     const { t } = useKit().translator;
-    const titleId = useId();
+    const titleId = useElementId();
     const { panel, onKeyDown, close } = useModal({ onClose, returnFocusId });
 
     const footer = actions === undefined && destructive === undefined ? null : (

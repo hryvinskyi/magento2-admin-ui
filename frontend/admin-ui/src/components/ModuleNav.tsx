@@ -7,7 +7,8 @@
 /**
  * The row of links under a module's page header that moves between the module's admin pages: real links, so each
  * page has its own address and opens in a new tab like any link. The current page is marked `aria-current="page"`
- * and underlined in the accent colour. A link may carry a count of things waiting on its page.
+ * and underlined in the accent colour. A link may carry a count of things waiting on its page. A page with nowhere to go
+ * draws no bar.
  */
 import type { JSX } from 'preact';
 import { useKit } from './kit-context.tsx';
@@ -28,8 +29,11 @@ export interface ModuleNavProps {
     readonly items: readonly NavItem[];
 }
 
-export function ModuleNav({ label, items }: ModuleNavProps): JSX.Element {
+export function ModuleNav({ label, items }: ModuleNavProps): JSX.Element | null {
     const { n } = useKit().translator;
+    if (items.length === 0) {
+        return null;
+    }
     return (
         <nav class="hui-modnav" aria-label={label}>
             {items.map((item) => (

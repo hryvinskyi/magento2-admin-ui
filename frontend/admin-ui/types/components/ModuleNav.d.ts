@@ -6,7 +6,8 @@
 /**
  * The row of links under a module's page header that moves between the module's admin pages: real links, so each
  * page has its own address and opens in a new tab like any link. The current page is marked `aria-current="page"`
- * and underlined in the accent colour. A link may carry a count of things waiting on its page.
+ * and underlined in the accent colour. A link may carry a count of things waiting on its page. A page with nowhere to go
+ * draws no bar.
  */
 import type { JSX } from 'preact';
 export interface NavItem {
@@ -23,4 +24,4 @@ export interface ModuleNavProps {
     readonly label: string;
     readonly items: readonly NavItem[];
 }
-export declare function ModuleNav({ label, items }: ModuleNavProps): JSX.Element;
+export declare function ModuleNav({ label, items }: ModuleNavProps): JSX.Element | null;

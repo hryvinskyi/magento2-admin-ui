@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { cleanup, render, screen, within } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import type { JSX } from 'preact';
 import {
     canRetry,
@@ -79,6 +79,27 @@ describe('PageShell', () => {
         assert.ok(screen.getByRole('heading', { level: 1, name: 'Summer sale' }));
         assert.equal(screen.queryByRole('heading', { name: 'Reports' }), null);
         assert.ok(screen.getByText('Vendor Module'));
+    });
+
+    it('lets a title be pressed for what the page does with it, and the heading still reads as the title alone', () => {
+        let pressed = 0;
+        renderWithKit(
+            <PageShell
+                shell={document.shell}
+                icon="data_object"
+                title="Summer sale"
+                titleAction={{ label: 'Rename the sale', icon: 'edit', onClick: () => { pressed += 1; }, id: 'sale-name' }}
+            >
+                <p>x</p>
+            </PageShell>,
+        );
+
+        const heading = screen.getByRole('heading', { level: 1, name: 'Summer sale' });
+        const button = within(heading).getByRole('button', { name: 'Summer sale', description: 'Rename the sale' });
+        fireEvent.click(button);
+
+        assert.equal(pressed, 1);
+        assert.equal(button.id, 'sale-name');
     });
 
     it('follows the module\'s name with a separator and a link one step up', () => {
